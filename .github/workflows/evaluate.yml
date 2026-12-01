@@ -72,9 +72,11 @@ jobs:
             uv run python -m khichdibench.bot pick
           fi
 
+  # `!cancelled()` everywhere below: `discover` is usually skipped, and GitHub would otherwise
+  # skip every job downstream of a skipped one.
   eval:
     needs: pick
-    if: needs.pick.outputs.found == 'true'
+    if: "!cancelled() && needs.pick.result == 'success' && needs.pick.outputs.found == 'true'"
     runs-on: ubuntu-latest
     timeout-minutes: 340
     permissions:
@@ -126,6 +128,7 @@ jobs:
 
   publish:
     needs: [pick, eval]
+    if: "!cancelled() && needs.eval.result == 'success'"
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -163,7 +166,9 @@ jobs:
 
   report-failure:
     needs: [pick, eval]
-    if: (failure() || cancelled()) && needs.pick.outputs.issue != ''
+    if: >-
+      always() && needs.pick.outputs.issue != '' &&
+      (needs.eval.result == 'failure' || needs.eval.result == 'cancelled')
     runs-on: ubuntu-latest
     permissions:
       contents: read
