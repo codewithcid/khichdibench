@@ -168,6 +168,12 @@ def _script_of(token: str) -> str | None:
     return "latin" if latin >= indic else "indic"
 
 
+def is_roman_script(text: str) -> bool:
+    """True if the text has Latin-script words and no Indic-script words at all."""
+    tags = {_script_of(t) for t in _TOKEN.findall(text or "")}
+    return "latin" in tags and "indic" not in tags
+
+
 def cmi(tags: list[str | None]) -> float:
     """Code-Mixing Index (Das & Gambäck, 2014) from per-token language tags.
 

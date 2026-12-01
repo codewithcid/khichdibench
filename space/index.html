@@ -132,8 +132,10 @@ footer { color: var(--ink-2); font-size: .85rem; margin-top: 32px; }
       </select>
     </div>
     <div class="card table-wrap"><table id="board"></table></div>
-    <p class="note">Avg = mean of the three task scores. Click a column to sort. † = the model gave
-      every pair the same rating, so the correlation is undefined and reported as 0.</p>
+    <p class="note">Avg = mean of the three task scores. Click a column to sort. <b>Roman script %</b>
+      = share of romanized-Hindi answers written entirely in Roman script, as the task asks; the
+      rest contain Devanagari (or are empty). † = the model gave every pair the same rating, so the
+      correlation is undefined and reported as 0.</p>
   </section>
 
   <section class="panel" id="p-mix" role="tabpanel" aria-labelledby="t-mix" hidden>
@@ -181,6 +183,7 @@ const DATA_URL = "https://raw.githubusercontent.com/codewithcid/khichdibench/mai
 const SHORT = {"comi-lingua/mt-en": "Hinglish → English",
                "comi-lingua/mt-romanized": "Romanized Hindi",
                "tanglish-sts": "Tanglish similarity"};
+const ROMAN = "comi-lingua/mt-romanized";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
   ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const fmt = (v, d = 1) => v == null ? "—" : Number(v).toFixed(d);
@@ -200,20 +203,24 @@ async function load() {
 
 function tiles(d) {
   const best = d.models[0];
-  const rom = d.models.map(m => m.tasks["comi-lingua/mt-romanized"]?.score).filter(v => v != null);
+  const rom = d.models.map(m => m.tasks[ROMAN]?.score).filter(v => v != null);
+  const shares = d.models.map(m => m.tasks[ROMAN]?.roman_share).filter(v => v != null)
+                         .sort((a, b) => a - b);
+  const median = shares.length ? shares[Math.floor((shares.length - 1) / 2)] : null;
   const tile = (v, l, n = "") =>
     `<div class="tile"><div class="v">${v}</div><div class="l">${l}</div>${n ? `<div class="n">${n}</div>` : ""}</div>`;
   document.getElementById("tiles").innerHTML =
     tile(d.models.length, "models evaluated") +
     tile(best ? fmt(best.avg) : "—", "best average score", best ? esc(best.model) : "") +
     tile(rom.length ? fmt(Math.max(...rom)) : "—", "best score at writing Hindi in Roman script",
-         "out of 100. Most models answer in Devanagari instead");
+         median == null ? "out of 100" :
+         `out of 100. Asked for Roman script, the median model uses it in ${fmt(median, 0)}% of answers`);
 }
 
 function rows(d) {
   return d.models.map((m, i) => {
     const r = {rank: i + 1, model: m.model, avg: m.avg, params: m.params, run_on: m.run_on,
-               date: m.date, flags: {}};
+               date: m.date, roman: m.tasks[ROMAN]?.roman_share ?? null, flags: {}};
     for (const t of d.core_tasks) {
       r[t] = m.tasks[t]?.score ?? null;
       r.flags[t] = m.tasks[t]?.distinct === 1;
@@ -234,6 +241,7 @@ function renderBoard() {
   });
   const cols = [["rank", "#", "num"], ["model", "Model", ""], ["avg", "Avg", "num"],
     ...d.core_tasks.map(t => [t, SHORT[t] || t, "num"]),
+    ["roman", "Roman script %", "num"],
     ["params", "Params (B)", "num"], ["run_on", "Run on", ""], ["date", "Evaluated", ""]];
   const head = cols.map(([k, label, cls]) => {
     const arrow = k === sortKey ? `<span class="arrow">${sortDir > 0 ? "↑" : "↓"}</span>` : "";
@@ -243,6 +251,7 @@ function renderBoard() {
   const body = rs.map(r => "<tr>" + cols.map(([k, , cls]) => {
     if (k === "model") return `<td class="model"><a href="https://huggingface.co/${esc(r.model)}">${esc(r.model)}</a></td>`;
     if (k === "params") return `<td class="num">${r.params ? fmt(r.params / 1e9, 2) : "—"}</td>`;
+    if (k === "roman") return `<td class="num">${r.roman == null ? "—" : fmt(r.roman, 0) + "%"}</td>`;
     if (k === "run_on") return `<td><span class="chip">${esc(r.run_on)}</span></td>`;
     if (k === "date" || k === "rank") return `<td class="${cls}">${esc(r[k])}</td>`;
     return `<td class="num">${fmt(r[k])}${r.flags[k] ? "†" : ""}</td>`;

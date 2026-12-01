@@ -53,6 +53,7 @@
      "score": 56.45,
      "n": 300,
      "distinct": null,
+     "roman_share": 99.7,
      "by_cmi": {
       "heavy": 51.44,
       "light": 52.05,
@@ -64,6 +65,7 @@
      "score": 11.55,
      "n": 300,
      "distinct": null,
+     "roman_share": 0.0,
      "by_cmi": {
       "heavy": 8.37,
       "light": 5.93,
@@ -75,6 +77,7 @@
      "score": 56.33,
      "n": 300,
      "distinct": 3,
+     "roman_share": null,
      "by_cmi": {}
     }
    }
@@ -93,6 +96,7 @@
      "score": 39.4,
      "n": 300,
      "distinct": null,
+     "roman_share": 97.3,
      "by_cmi": {
       "heavy": 38.18,
       "light": 34.87,
@@ -104,6 +108,7 @@
      "score": 10.16,
      "n": 300,
      "distinct": null,
+     "roman_share": 0.0,
      "by_cmi": {
       "heavy": 5.03,
       "light": 4.95,
@@ -115,6 +120,7 @@
      "score": 60.72,
      "n": 300,
      "distinct": 4,
+     "roman_share": null,
      "by_cmi": {}
     }
    }
@@ -133,6 +139,7 @@
      "score": 44.01,
      "n": 300,
      "distinct": null,
+     "roman_share": 100.0,
      "by_cmi": {
       "heavy": 39.11,
       "light": 39.74,
@@ -144,6 +151,7 @@
      "score": 9.24,
      "n": 300,
      "distinct": null,
+     "roman_share": 1.0,
      "by_cmi": {
       "heavy": 5.13,
       "light": 4.72,
@@ -155,6 +163,7 @@
      "score": 35.04,
      "n": 300,
      "distinct": 3,
+     "roman_share": null,
      "by_cmi": {}
     }
    }
@@ -173,6 +182,7 @@
      "score": 30.58,
      "n": 300,
      "distinct": null,
+     "roman_share": 99.7,
      "by_cmi": {
       "heavy": 29.72,
       "light": 27.47,
@@ -184,6 +194,7 @@
      "score": 13.52,
      "n": 300,
      "distinct": null,
+     "roman_share": 14.0,
      "by_cmi": {
       "heavy": 10.3,
       "light": 8.87,
@@ -195,6 +206,7 @@
      "score": 19.16,
      "n": 300,
      "distinct": 2,
+     "roman_share": null,
      "by_cmi": {}
     }
    }
@@ -213,6 +225,7 @@
      "score": 41.56,
      "n": 300,
      "distinct": null,
+     "roman_share": 100.0,
      "by_cmi": {
       "heavy": 38.6,
       "light": 39.1,
@@ -224,6 +237,7 @@
      "score": 13.89,
      "n": 300,
      "distinct": null,
+     "roman_share": 14.7,
      "by_cmi": {
       "heavy": 11.62,
       "light": 10.34,
@@ -235,6 +249,7 @@
      "score": 0.0,
      "n": 300,
      "distinct": 1,
+     "roman_share": null,
      "by_cmi": {}
     }
    }
@@ -253,6 +268,7 @@
      "score": 28.19,
      "n": 300,
      "distinct": null,
+     "roman_share": null,
      "by_cmi": {
       "heavy": 28.08,
       "light": 25.44,
@@ -264,6 +280,7 @@
      "score": 7.54,
      "n": 300,
      "distinct": null,
+     "roman_share": null,
      "by_cmi": {
       "heavy": 4.88,
       "light": 8.42,
@@ -275,6 +292,7 @@
      "score": 18.74,
      "n": 300,
      "distinct": 2,
+     "roman_share": null,
      "by_cmi": {}
     }
    }
@@ -293,6 +311,7 @@
      "score": 25.05,
      "n": 300,
      "distinct": null,
+     "roman_share": null,
      "by_cmi": {
       "heavy": 26.24,
       "light": 19.64,
@@ -304,6 +323,7 @@
      "score": 9.52,
      "n": 300,
      "distinct": null,
+     "roman_share": null,
      "by_cmi": {
       "heavy": 5.23,
       "light": 4.36,
@@ -315,6 +335,7 @@
      "score": -1.82,
      "n": 300,
      "distinct": 2,
+     "roman_share": null,
      "by_cmi": {}
     }
    }

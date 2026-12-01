@@ -3,10 +3,10 @@
   "backend": "hf",
   "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
   "device": "cuda",
+  "params": 1543714304,
   "khichdibench_version": "0.1.0",
   "date": "2026-12-01",
   "limit": 300,
-  "params": 1543714304,
   "tasks": {
     "comi-lingua/mt-en": {
       "metric": "chrf++",
@@ -26,7 +26,8 @@
           "score": 50.99,
           "n": 120
         }
-      }
+      },
+      "roman_share": 100.0
     },
     "comi-lingua/mt-romanized": {
       "metric": "chrf++",
@@ -46,7 +47,8 @@
           "score": 15.09,
           "n": 127
         }
-      }
+      },
+      "roman_share": 1.0
     },
     "tanglish-sts": {
       "metric": "spearman",

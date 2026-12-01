@@ -10,6 +10,7 @@ from .metrics import CMI_BUCKETS
 from .sources import SOURCES
 
 README_START, README_END = "<!-- LEADERBOARD:START -->", "<!-- LEADERBOARD:END -->"
+ROMAN_TASK = "comi-lingua/mt-romanized"  # its "Roman script %" gets its own column
 SPACE_URL = "https://huggingface.co/spaces/cidcodes/khichdibench"
 
 
@@ -65,7 +66,10 @@ def _table(results: list[dict], short_headers: bool = False) -> list[str]:
         metric = _metric(results, t)
         return f"{name}<br><sub>{'Spearman ×100' if metric == 'spearman' else metric}</sub>"
 
-    hdr = ["#", "Model", "Avg"] + [head(t) for t in cols] + ["Run on"]
+    roman = any("roman_share" in r["tasks"].get(ROMAN_TASK, {}) for r in results)
+    hdr = ["#", "Model", "Avg"] + [head(t) for t in cols]
+    hdr += ["Roman script<br><sub>% of answers</sub>"] if roman else []
+    hdr += ["Run on"]
     lines = ["| " + " | ".join(hdr) + " |", "|" + "---|" * len(hdr)]
     for i, r in enumerate(ranked(results), 1):
         a = average(r, core)
@@ -77,6 +81,9 @@ def _table(results: list[dict], short_headers: bool = False) -> list[str]:
             else:
                 mark = "†" if task.get("distinct") == 1 else ""
                 cells.append(f"{_norm(task):.1f}{mark}")
+        if roman:
+            share = r["tasks"].get(ROMAN_TASK, {}).get("roman_share")
+            cells.append(f"{share:.0f}%" if share is not None else "—")
         cells.append(run_on(r))
         lines.append("| " + " | ".join(cells) + " |")
     return lines
@@ -85,6 +92,9 @@ def _table(results: list[dict], short_headers: bool = False) -> list[str]:
 NOTES = [
     "All scores are on a 0-100 scale (Spearman's rho is multiplied by 100). "
     "Avg covers the dataset-backed tasks only.",
+    "",
+    "Roman script = share of romanized-Hindi answers written entirely in Roman script, which is "
+    "what the task asks for. The rest contain Devanagari (or are empty).",
     "",
     "† The model gave every item the same rating, so the correlation is undefined "
     "and reported as 0.",
@@ -106,7 +116,10 @@ def readme_block(results: list[dict]) -> str:
     lines = [f"Live, sortable version: **[KhichdiBench on Hugging Face Spaces]({SPACE_URL})**. "
              f"Zero-shot, greedy decoding, {n}.", ""]
     lines += _table(results, short_headers=True)
-    lines += ["", "† Gave every pair the same rating, so the correlation is undefined and reported "
+    lines += ["", "**Roman script** = share of romanized-Hindi answers written entirely in Roman "
+              "script, which is what the task asks for. The rest contain Devanagari (or are "
+              "empty).", "",
+              "† Gave every pair the same rating, so the correlation is undefined and reported "
               "as 0.", "",
               "**Missing a model?** [Request it](https://github.com/codewithcid/khichdibench/issues/"
               "new?template=model-request.yml): open models up to 3B parameters are evaluated "
@@ -136,7 +149,7 @@ def export_json(results: list[dict]) -> dict:
             "params": r.get("params"), "date": r.get("date"), "revision": r.get("revision"),
             "requested_in": r.get("requested_in"),
             "tasks": {t: {"metric": v["metric"], "score": round(_norm(v), 2), "n": v["n"],
-                          "distinct": v.get("distinct"),
+                          "distinct": v.get("distinct"), "roman_share": v.get("roman_share"),
                           "by_cmi": {b: x["score"] for b, x in v.get("by_cmi", {}).items()}}
                       for t, v in r["tasks"].items()},
         })
