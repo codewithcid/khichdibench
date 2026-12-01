@@ -30,6 +30,7 @@ Live, sortable version: **[KhichdiBench on Hugging Face Spaces](https://huggingf
 | 3 | `Qwen/Qwen2.5-1.5B-Instruct` | **29.4** | 44.0 | 9.2 | 35.0 | GPU fp16 |
 | 4 | `Qwen/Qwen2.5-0.5B-Instruct` | **21.1** | 30.6 | 13.5 | 19.2 | GPU fp16 |
 | 5 | `Qwen/Qwen3-0.6B` | **18.5** | 41.6 | 13.9 | 0.0† | GPU fp16 |
+| 6 | `HuggingFaceTB/SmolLM2-360M-Instruct` | **10.9** | 25.1 | 9.5 | -1.8 | CPU fp32 |
 
 † Gave every pair the same rating, so the correlation is undefined and reported as 0.
 

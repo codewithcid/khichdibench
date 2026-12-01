@@ -1,0 +1,61 @@
+{
+  "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+  "backend": "hf",
+  "revision": "a10cc1512eabd3dde888204e902eca88bddb4951",
+  "device": "cpu",
+  "dtype": "float32",
+  "khichdibench_version": "0.1.0",
+  "date": "2026-12-01",
+  "limit": 300,
+  "params": 361821120,
+  "tasks": {
+    "comi-lingua/mt-en": {
+      "metric": "chrf++",
+      "score": 25.05,
+      "n": 300,
+      "unparsed": 0,
+      "by_cmi": {
+        "heavy": {
+          "score": 26.24,
+          "n": 109
+        },
+        "light": {
+          "score": 19.64,
+          "n": 71
+        },
+        "none": {
+          "score": 27.17,
+          "n": 120
+        }
+      }
+    },
+    "comi-lingua/mt-romanized": {
+      "metric": "chrf++",
+      "score": 9.52,
+      "n": 300,
+      "unparsed": 0,
+      "by_cmi": {
+        "heavy": {
+          "score": 5.23,
+          "n": 94
+        },
+        "light": {
+          "score": 4.36,
+          "n": 79
+        },
+        "none": {
+          "score": 15.91,
+          "n": 127
+        }
+      }
+    },
+    "tanglish-sts": {
+      "metric": "spearman",
+      "score": -0.0182,
+      "n": 300,
+      "unparsed": 0,
+      "distinct": 2,
+      "by_cmi": {}
+    }
+  }
+}
