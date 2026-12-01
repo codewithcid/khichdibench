@@ -261,14 +261,14 @@
    "params": 2525087744,
    "date": "2026-12-01",
    "revision": "e9607337286ddf496d4a2562b194e489dcf3feea",
-   "requested_in": 25,
+   "requested_in": null,
    "tasks": {
     "comi-lingua/mt-en": {
      "metric": "chrf++",
      "score": 28.19,
      "n": 300,
      "distinct": null,
-     "roman_share": null,
+     "roman_share": 51.3,
      "by_cmi": {
       "heavy": 28.08,
       "light": 25.44,
@@ -280,7 +280,7 @@
      "score": 7.54,
      "n": 300,
      "distinct": null,
-     "roman_share": null,
+     "roman_share": 5.0,
      "by_cmi": {
       "heavy": 4.88,
       "light": 8.42,

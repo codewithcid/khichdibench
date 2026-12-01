@@ -7,7 +7,7 @@
 | 3 | `Qwen/Qwen2.5-1.5B-Instruct` | **29.4** | 44.0 | 9.2 | 35.0 | 1% | GPU fp16 |
 | 4 | `Qwen/Qwen2.5-0.5B-Instruct` | **21.1** | 30.6 | 13.5 | 19.2 | 14% | GPU fp16 |
 | 5 | `Qwen/Qwen3-0.6B` | **18.5** | 41.6 | 13.9 | 0.0† | 15% | GPU fp16 |
-| 6 | `sarvamai/sarvam-1` | **18.2** | 28.2 | 7.5 | 18.7 | — | CPU fp32 |
+| 6 | `sarvamai/sarvam-1` | **18.2** | 28.2 | 7.5 | 18.7 | 5% | CPU fp32 |
 | 7 | `HuggingFaceTB/SmolLM2-360M-Instruct` | **10.9** | 25.1 | 9.5 | -1.8 | — | CPU fp32 |
 
 All scores are on a 0-100 scale (Spearman's rho is multiplied by 100). Avg covers the dataset-backed tasks only.

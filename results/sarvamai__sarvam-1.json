@@ -8,7 +8,6 @@
   "date": "2026-12-01",
   "limit": 300,
   "params": 2525087744,
-  "requested_in": 25,
   "tasks": {
     "comi-lingua/mt-en": {
       "metric": "chrf++",
@@ -28,7 +27,8 @@
           "score": 29.92,
           "n": 120
         }
-      }
+      },
+      "roman_share": 51.3
     },
     "comi-lingua/mt-romanized": {
       "metric": "chrf++",
@@ -48,7 +48,8 @@
           "score": 8.97,
           "n": 127
         }
-      }
+      },
+      "roman_share": 5.0
     },
     "tanglish-sts": {
       "metric": "spearman",
