@@ -51,12 +51,24 @@ def cmd_stats(args: argparse.Namespace) -> int:
 
 def cmd_run(args: argparse.Namespace) -> int:
     from .backends import make_backend
-    from .runner import collect_tasks, evaluate
+    from .runner import build_messages, collect_tasks, evaluate, stable_sample
 
     tasks = collect_tasks(args.tasks, Path(args.cases), args.include_unvalidated)
     if not tasks:
         print("No tasks selected.", file=sys.stderr)
         return 1
+    if args.dry_run:
+        print(f"Dry run: {len(tasks)} task(s); no model called")
+        for tid, all_cases in tasks.items():
+            cases = stable_sample(all_cases, args.limit)
+            print(f"\nTask: {tid}")
+            print(f"Case count: {len(cases)}")
+            if cases:
+                print("Rendered prompt:")
+                messages = build_messages(cases[0])
+                for message in messages:
+                    print(f"{message['role']}: {message['content']}")
+        return 0
     backend = make_backend(
         args.backend, args.model, base_url=args.base_url, api_key_env=args.api_key_env,
         concurrency=args.concurrency, batch_size=args.batch_size, revision=args.revision,
@@ -142,6 +154,11 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--concurrency", type=int, default=4)
     s.add_argument("--batch-size", type=int, default=16)
     s.add_argument("--revision", help="hf backend: model revision / commit")
+    s.add_argument("--dry-run", action="store_true",
+                   help=(
+                       "print tasks, case counts, and one rendered prompt per task "
+                       "without calling a model"
+                   ))
     s.set_defaults(fn=cmd_run)
 
     s = sub.add_parser("rescore", help="re-score cached outputs (no model needed)")
