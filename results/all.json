@@ -1,0 +1,243 @@
+{
+ "core_tasks": [
+  "comi-lingua/mt-en",
+  "comi-lingua/mt-romanized",
+  "tanglish-sts"
+ ],
+ "tasks": {
+  "comi-lingua/mt-en": {
+   "description": "Hinglish -> English translation (chrF++)",
+   "url": "https://hf.co/datasets/LingoIITGN/COMI-LINGUA",
+   "license": "CC-BY-4.0"
+  },
+  "comi-lingua/mt-romanized": {
+   "description": "Hinglish -> romanized Hindi (chrF++)",
+   "url": "https://hf.co/datasets/LingoIITGN/COMI-LINGUA",
+   "license": "CC-BY-4.0"
+  },
+  "tanglish-sts": {
+   "description": "Tanglish semantic similarity, 0-5 (Spearman)",
+   "url": "https://hf.co/datasets/vishnu-n/TanglishSTS",
+   "license": "CC-BY-4.0"
+  }
+ },
+ "cmi_buckets": [
+  [
+   "none",
+   0.0,
+   0.01
+  ],
+  [
+   "light",
+   0.01,
+   17.0
+  ],
+  [
+   "heavy",
+   17.0,
+   100
+  ]
+ ],
+ "models": [
+  {
+   "model": "Qwen/Qwen3-1.7B",
+   "avg": 41.443333333333335,
+   "run_on": "GPU fp16",
+   "params": 2031739904,
+   "date": "2026-12-01",
+   "revision": null,
+   "requested_in": null,
+   "tasks": {
+    "comi-lingua/mt-en": {
+     "metric": "chrf++",
+     "score": 56.45,
+     "n": 300,
+     "distinct": null,
+     "by_cmi": {
+      "heavy": 51.44,
+      "light": 52.05,
+      "none": 63.61
+     }
+    },
+    "comi-lingua/mt-romanized": {
+     "metric": "chrf++",
+     "score": 11.55,
+     "n": 300,
+     "distinct": null,
+     "by_cmi": {
+      "heavy": 8.37,
+      "light": 5.93,
+      "none": 17.39
+     }
+    },
+    "tanglish-sts": {
+     "metric": "spearman",
+     "score": 56.33,
+     "n": 300,
+     "distinct": 3,
+     "by_cmi": {}
+    }
+   }
+  },
+  {
+   "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+   "avg": 36.76,
+   "run_on": "GPU fp16",
+   "params": 1711376384,
+   "date": "2026-12-01",
+   "revision": null,
+   "requested_in": null,
+   "tasks": {
+    "comi-lingua/mt-en": {
+     "metric": "chrf++",
+     "score": 39.4,
+     "n": 300,
+     "distinct": null,
+     "by_cmi": {
+      "heavy": 38.18,
+      "light": 34.87,
+      "none": 43.18
+     }
+    },
+    "comi-lingua/mt-romanized": {
+     "metric": "chrf++",
+     "score": 10.16,
+     "n": 300,
+     "distinct": null,
+     "by_cmi": {
+      "heavy": 5.03,
+      "light": 4.95,
+      "none": 17.21
+     }
+    },
+    "tanglish-sts": {
+     "metric": "spearman",
+     "score": 60.72,
+     "n": 300,
+     "distinct": 4,
+     "by_cmi": {}
+    }
+   }
+  },
+  {
+   "model": "Qwen/Qwen2.5-1.5B-Instruct",
+   "avg": 29.429999999999996,
+   "run_on": "GPU fp16",
+   "params": 1543714304,
+   "date": "2026-12-01",
+   "revision": null,
+   "requested_in": null,
+   "tasks": {
+    "comi-lingua/mt-en": {
+     "metric": "chrf++",
+     "score": 44.01,
+     "n": 300,
+     "distinct": null,
+     "by_cmi": {
+      "heavy": 39.11,
+      "light": 39.74,
+      "none": 50.99
+     }
+    },
+    "comi-lingua/mt-romanized": {
+     "metric": "chrf++",
+     "score": 9.24,
+     "n": 300,
+     "distinct": null,
+     "by_cmi": {
+      "heavy": 5.13,
+      "light": 4.72,
+      "none": 15.09
+     }
+    },
+    "tanglish-sts": {
+     "metric": "spearman",
+     "score": 35.04,
+     "n": 300,
+     "distinct": 3,
+     "by_cmi": {}
+    }
+   }
+  },
+  {
+   "model": "Qwen/Qwen2.5-0.5B-Instruct",
+   "avg": 21.086666666666666,
+   "run_on": "GPU fp16",
+   "params": 494032768,
+   "date": "2026-12-01",
+   "revision": null,
+   "requested_in": null,
+   "tasks": {
+    "comi-lingua/mt-en": {
+     "metric": "chrf++",
+     "score": 30.58,
+     "n": 300,
+     "distinct": null,
+     "by_cmi": {
+      "heavy": 29.72,
+      "light": 27.47,
+      "none": 33.21
+     }
+    },
+    "comi-lingua/mt-romanized": {
+     "metric": "chrf++",
+     "score": 13.52,
+     "n": 300,
+     "distinct": null,
+     "by_cmi": {
+      "heavy": 10.3,
+      "light": 8.87,
+      "none": 18.8
+     }
+    },
+    "tanglish-sts": {
+     "metric": "spearman",
+     "score": 19.16,
+     "n": 300,
+     "distinct": 2,
+     "by_cmi": {}
+    }
+   }
+  },
+  {
+   "model": "Qwen/Qwen3-0.6B",
+   "avg": 18.483333333333334,
+   "run_on": "GPU fp16",
+   "params": 751632384,
+   "date": "2026-12-01",
+   "revision": null,
+   "requested_in": null,
+   "tasks": {
+    "comi-lingua/mt-en": {
+     "metric": "chrf++",
+     "score": 41.56,
+     "n": 300,
+     "distinct": null,
+     "by_cmi": {
+      "heavy": 38.6,
+      "light": 39.1,
+      "none": 45.7
+     }
+    },
+    "comi-lingua/mt-romanized": {
+     "metric": "chrf++",
+     "score": 13.89,
+     "n": 300,
+     "distinct": null,
+     "by_cmi": {
+      "heavy": 11.62,
+      "light": 10.34,
+      "none": 17.78
+     }
+    },
+    "tanglish-sts": {
+     "metric": "spearman",
+     "score": 0.0,
+     "n": 300,
+     "distinct": 1,
+     "by_cmi": {}
+    }
+   }
+  }
+ ]
+}

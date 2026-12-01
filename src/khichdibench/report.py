@@ -1,12 +1,16 @@
-"""Turn results/*.json into a Markdown leaderboard."""
+"""Turn results/*.json into a Markdown leaderboard, a README block, and results/all.json."""
 
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from .metrics import CMI_BUCKETS
 from .sources import SOURCES
+
+README_START, README_END = "<!-- LEADERBOARD:START -->", "<!-- LEADERBOARD:END -->"
+SPACE_URL = "https://huggingface.co/spaces/cidcodes/khichdibench"
 
 
 def _norm(task: dict) -> float:
@@ -16,29 +20,55 @@ def _norm(task: dict) -> float:
 def load_results(results_dir: Path) -> list[dict]:
     out = []
     for p in sorted(results_dir.glob("*.json")):
+        if p.name == "all.json":
+            continue
         data = json.loads(p.read_text(encoding="utf-8"))
         if "tasks" in data and data.get("backend") != "oracle":
             out.append(data)
     return out
 
 
-def leaderboard(results: list[dict]) -> str:
-    if not results:
-        return "_No results yet._\n"
-    core = [t for t in SOURCES if any(t in r["tasks"] for r in results)]
+def core_tasks(results: list[dict]) -> list[str]:
+    return [t for t in SOURCES if any(t in r["tasks"] for r in results)]
+
+
+def average(r: dict, core: list[str]) -> float | None:
+    if not core or not all(t in r["tasks"] for t in core):
+        return None
+    return sum(_norm(r["tasks"][t]) for t in core) / len(core)
+
+
+def run_on(r: dict) -> str:
+    if r.get("backend") == "openai":
+        return "API"
+    dtype = {"float16": "fp16", "bfloat16": "bf16", "float32": "fp32"}.get(r.get("dtype", ""))
+    if r.get("device") == "cuda":
+        return f"GPU {dtype or 'fp16'}"
+    if r.get("device") == "cpu":
+        return f"CPU {dtype or 'fp32'}"
+    return "—"
+
+
+def ranked(results: list[dict]) -> list[dict]:
+    core = core_tasks(results)
+    return sorted(results, key=lambda r: (-(average(r, core) if average(r, core) is not None
+                                            else -1), r["model"]))
+
+
+def _table(results: list[dict], short_headers: bool = False) -> list[str]:
+    core = core_tasks(results)
     extra = sorted({t for r in results for t in r["tasks"]} - set(core))
     cols = core + extra
 
-    def avg(r: dict) -> float | None:
-        if not core or not all(t in r["tasks"] for t in core):
-            return None
-        return sum(_norm(r["tasks"][t]) for t in core) / len(core)
+    def head(t: str) -> str:
+        name = t.split("/")[-1] if short_headers else t
+        metric = _metric(results, t)
+        return f"{name}<br><sub>{'Spearman ×100' if metric == 'spearman' else metric}</sub>"
 
-    rows = sorted(results, key=lambda r: -(avg(r) if avg(r) is not None else -1))
-    head = ["#", "Model", "Avg"] + [f"{t}<br><sub>{_metric(results, t)}</sub>" for t in cols]
-    lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
-    for i, r in enumerate(rows, 1):
-        a = avg(r)
+    hdr = ["#", "Model", "Avg"] + [head(t) for t in cols] + ["Run on"]
+    lines = ["| " + " | ".join(hdr) + " |", "|" + "---|" * len(hdr)]
+    for i, r in enumerate(ranked(results), 1):
+        a = average(r, core)
         cells = [str(i), f"`{r['model']}`", f"**{a:.1f}**" if a is not None else "—"]
         for t in cols:
             task = r["tasks"].get(t)
@@ -47,15 +77,74 @@ def leaderboard(results: list[dict]) -> str:
             else:
                 mark = "†" if task.get("distinct") == 1 else ""
                 cells.append(f"{_norm(task):.1f}{mark}")
+        cells.append(run_on(r))
         lines.append("| " + " | ".join(cells) + " |")
+    return lines
 
-    lines += ["", "All scores are on a 0-100 scale (Spearman's rho is multiplied by 100). "
-              "Avg covers the dataset-backed tasks only.",
-              "",
-              "† The model gave every item the same rating, so the correlation is undefined "
-              "and reported as 0."]
-    lines += ["", *mixing_table(rows)]
+
+NOTES = [
+    "All scores are on a 0-100 scale (Spearman's rho is multiplied by 100). "
+    "Avg covers the dataset-backed tasks only.",
+    "",
+    "† The model gave every item the same rating, so the correlation is undefined "
+    "and reported as 0.",
+]
+
+
+def leaderboard(results: list[dict]) -> str:
+    if not results:
+        return "_No results yet._\n"
+    lines = _table(results) + ["", *NOTES, "", *mixing_table(ranked(results))]
     return "\n".join(lines) + "\n"
+
+
+def readme_block(results: list[dict]) -> str:
+    """The compact table kept between the LEADERBOARD markers in README.md."""
+    limits = {r.get("limit") for r in results}
+    n = (f"{next(iter(limits))} cases per task" if len(limits) == 1 and None not in limits
+         else "case counts vary by model")
+    lines = [f"Live, sortable version: **[KhichdiBench on Hugging Face Spaces]({SPACE_URL})**. "
+             f"Zero-shot, greedy decoding, {n}.", ""]
+    lines += _table(results, short_headers=True)
+    lines += ["", "† Gave every pair the same rating, so the correlation is undefined and reported "
+              "as 0.", "",
+              "**Missing a model?** [Request it](https://github.com/codewithcid/khichdibench/issues/"
+              "new?template=model-request.yml): open models up to 3B parameters are evaluated "
+              "automatically on free CI runners. For bigger models, run them yourself and open a "
+              "PR with `results/<model>.json`."]
+    return "\n".join(lines)
+
+
+def update_readme(path: Path, results: list[dict]) -> bool:
+    text = path.read_text(encoding="utf-8")
+    pat = re.compile(re.escape(README_START) + r".*?" + re.escape(README_END), re.S)
+    if not pat.search(text):
+        raise ValueError(f"{path} has no {README_START} ... {README_END} block")
+    new = pat.sub(lambda _: f"{README_START}\n{readme_block(results)}\n{README_END}", text)
+    if new != text:
+        path.write_text(new, encoding="utf-8", newline="\n")
+    return new != text
+
+
+def export_json(results: list[dict]) -> dict:
+    """Everything the Space needs, in one file it can fetch from GitHub."""
+    core = core_tasks(results)
+    rows = []
+    for r in ranked(results):
+        rows.append({
+            "model": r["model"], "avg": average(r, core), "run_on": run_on(r),
+            "params": r.get("params"), "date": r.get("date"), "revision": r.get("revision"),
+            "requested_in": r.get("requested_in"),
+            "tasks": {t: {"metric": v["metric"], "score": round(_norm(v), 2), "n": v["n"],
+                          "distinct": v.get("distinct"),
+                          "by_cmi": {b: x["score"] for b, x in v.get("by_cmi", {}).items()}}
+                      for t, v in r["tasks"].items()},
+        })
+    return {"core_tasks": core,
+            "tasks": {t: {"description": SOURCES[t].description, "url": SOURCES[t].url,
+                          "license": SOURCES[t].license} for t in core},
+            "cmi_buckets": [[b, lo, min(hi, 100)] for b, lo, hi in CMI_BUCKETS],
+            "models": rows}
 
 
 def _metric(results: list[dict], tid: str) -> str:

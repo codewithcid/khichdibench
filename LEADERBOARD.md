@@ -1,12 +1,12 @@
 # KhichdiBench leaderboard
 
-| # | Model | Avg | comi-lingua/mt-en<br><sub>chrf++</sub> | comi-lingua/mt-romanized<br><sub>chrf++</sub> | tanglish-sts<br><sub>spearman</sub> |
-|---|---|---|---|---|---|
-| 1 | `Qwen/Qwen3-1.7B` | **41.4** | 56.5 | 11.6 | 56.3 |
-| 2 | `HuggingFaceTB/SmolLM2-1.7B-Instruct` | **36.8** | 39.4 | 10.2 | 60.7 |
-| 3 | `Qwen/Qwen2.5-1.5B-Instruct` | **29.4** | 44.0 | 9.2 | 35.0 |
-| 4 | `Qwen/Qwen2.5-0.5B-Instruct` | **21.1** | 30.6 | 13.5 | 19.2 |
-| 5 | `Qwen/Qwen3-0.6B` | **18.5** | 41.6 | 13.9 | 0.0† |
+| # | Model | Avg | comi-lingua/mt-en<br><sub>chrf++</sub> | comi-lingua/mt-romanized<br><sub>chrf++</sub> | tanglish-sts<br><sub>Spearman ×100</sub> | Run on |
+|---|---|---|---|---|---|---|
+| 1 | `Qwen/Qwen3-1.7B` | **41.4** | 56.5 | 11.6 | 56.3 | GPU fp16 |
+| 2 | `HuggingFaceTB/SmolLM2-1.7B-Instruct` | **36.8** | 39.4 | 10.2 | 60.7 | GPU fp16 |
+| 3 | `Qwen/Qwen2.5-1.5B-Instruct` | **29.4** | 44.0 | 9.2 | 35.0 | GPU fp16 |
+| 4 | `Qwen/Qwen2.5-0.5B-Instruct` | **21.1** | 30.6 | 13.5 | 19.2 | GPU fp16 |
+| 5 | `Qwen/Qwen3-0.6B` | **18.5** | 41.6 | 13.9 | 0.0† | GPU fp16 |
 
 All scores are on a 0-100 scale (Spearman's rho is multiplied by 100). Avg covers the dataset-backed tasks only.
 

@@ -1,4 +1,4 @@
-﻿# KhichdiBench 🍲
+# KhichdiBench 🍲
 
 **How well do language models understand the way India actually types?**
 
@@ -21,20 +21,19 @@ reports how scores change as text gets *more* mixed.
 ## Leaderboard
 
 <!-- LEADERBOARD:START -->
-Baselines: small open models, 300 cases per task, greedy decoding, one RTX 3050 laptop GPU.
+Live, sortable version: **[KhichdiBench on Hugging Face Spaces](https://huggingface.co/spaces/cidcodes/khichdibench)**. Zero-shot, greedy decoding, 300 cases per task.
 
-| # | Model | Avg | mt-en<br><sub>chrF++</sub> | mt-romanized<br><sub>chrF++</sub> | tanglish-sts<br><sub>Spearman ×100</sub> |
-|---|---|---|---|---|---|
-| 1 | `Qwen/Qwen3-1.7B` | **41.4** | 56.5 | 11.6 | 56.3 |
-| 2 | `HuggingFaceTB/SmolLM2-1.7B-Instruct` | **36.8** | 39.4 | 10.2 | 60.7 |
-| 3 | `Qwen/Qwen2.5-1.5B-Instruct` | **29.4** | 44.0 | 9.2 | 35.0 |
-| 4 | `Qwen/Qwen2.5-0.5B-Instruct` | **21.1** | 30.6 | 13.5 | 19.2 |
-| 5 | `Qwen/Qwen3-0.6B` | **18.5** | 41.6 | 13.9 | 0.0† |
+| # | Model | Avg | mt-en<br><sub>chrf++</sub> | mt-romanized<br><sub>chrf++</sub> | tanglish-sts<br><sub>Spearman ×100</sub> | Run on |
+|---|---|---|---|---|---|---|
+| 1 | `Qwen/Qwen3-1.7B` | **41.4** | 56.5 | 11.6 | 56.3 | GPU fp16 |
+| 2 | `HuggingFaceTB/SmolLM2-1.7B-Instruct` | **36.8** | 39.4 | 10.2 | 60.7 | GPU fp16 |
+| 3 | `Qwen/Qwen2.5-1.5B-Instruct` | **29.4** | 44.0 | 9.2 | 35.0 | GPU fp16 |
+| 4 | `Qwen/Qwen2.5-0.5B-Instruct` | **21.1** | 30.6 | 13.5 | 19.2 | GPU fp16 |
+| 5 | `Qwen/Qwen3-0.6B` | **18.5** | 41.6 | 13.9 | 0.0† | GPU fp16 |
 
-† Gave every pair the same rating ("0"), so the correlation is undefined and reported as 0.
+† Gave every pair the same rating, so the correlation is undefined and reported as 0.
 
-**Missing your model?** Run it and open a PR with `results/<model>.json`. Bigger models are
-exactly what this table needs.
+**Missing a model?** [Request it](https://github.com/codewithcid/khichdibench/issues/new?template=model-request.yml): open models up to 3B parameters are evaluated automatically on free CI runners. For bigger models, run them yourself and open a PR with `results/<model>.json`.
 <!-- LEADERBOARD:END -->
 
 Full table, including the code-mixing breakdown: [LEADERBOARD.md](LEADERBOARD.md).
@@ -124,8 +123,8 @@ You don't need to know any ML to help. See [CONTRIBUTING.md](CONTRIBUTING.md).
 - [x] **v0.1**: core suite, 3 dataset tasks, community case format, baselines on small open models
 - [ ] **v0.2**: first community cases in 5+ languages, review flow for validators, more datasets,
       minimal pairs (the same sentence written unmixed and mixed) to measure the mixing penalty directly
-- [ ] **v0.3**: live leaderboard on Hugging Face Spaces that scores new open models
-      automatically when they're released
+- [x] **v0.3**: live leaderboard on Hugging Face Spaces; requested and newly released open
+      models (up to 3.2B) are evaluated automatically on free CI runners
 - [ ] Later: a speech track for code-mixed voice agents
 
 ## Related work

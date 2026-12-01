@@ -264,10 +264,29 @@ class GitHub:
         r.raise_for_status()
         return r.json()
 
-    def pages(self, path: str) -> list[dict]:
+    def send(self, method: str, path: str, body: dict) -> dict:
+        r = self.http.request(method, path, json=body)
+        r.raise_for_status()
+        return r.json() if r.content else {}
+
+    def comment(self, number: int, body: str) -> None:
+        self.send("POST", f"/repos/{self.repo}/issues/{number}/comments", {"body": body})
+
+    def label(self, number: int, *names: str) -> None:
+        self.send("POST", f"/repos/{self.repo}/issues/{number}/labels", {"labels": list(names)})
+
+    def unlabel(self, number: int, name: str) -> None:
+        r = self.http.delete(f"/repos/{self.repo}/issues/{number}/labels/{name}")
+        if r.status_code not in (200, 404):
+            r.raise_for_status()
+
+    def close(self, number: int) -> None:
+        self.send("PATCH", f"/repos/{self.repo}/issues/{number}", {"state": "closed"})
+
+    def pages(self, path: str, params: dict | None = None) -> list[dict]:
         out, page = [], 1
         while True:
-            r = self.http.get(path, params={"per_page": 100, "page": page})
+            r = self.http.get(path, params={**(params or {}), "per_page": 100, "page": page})
             r.raise_for_status()
             batch = r.json()
             out += batch

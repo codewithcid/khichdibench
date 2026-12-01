@@ -9,3 +9,6 @@ build/
 .env
 # raw model outputs are large; the scored results/*.json are committed
 results/raw/
+
+# copied in at deploy time by .github/workflows/deploy-space.yml
+space/all.json

@@ -82,3 +82,33 @@ def test_cmi_bucket():
     assert cmi_bucket(0.0) == "none"
     assert cmi_bucket(10.0) == "light"
     assert cmi_bucket(30.0) == "heavy"
+
+
+def test_first_line_complete_never_changes_the_score():
+    from khichdibench.backends import strip_reasoning
+    from khichdibench.metrics import clean_translation, first_line_complete
+
+    outputs = [
+        "Hello there.\nThis is extra.",
+        "Translation:\nHello there.\nMore",
+        "Translation: Hello\nmore",
+        "English translation\n: Hello\nmore",
+        "English\ntranslation: Hi\nx",
+        "English\nHello\nx",
+        "Translation\nHello\n: x",
+        "\n\n  \"Quoted line\"\nafter",
+        "<think>plan\nstuff</think>\nAnswer line\nmore",
+        "<think>never ends\nstill thinking",
+        "Hi\n<think>x</think>\nbye",
+        "no newline at all",
+        "मैं घर जा रहा हूँ\nI am going home",
+    ]
+    for full in outputs:
+        final = clean_translation(strip_reasoning(full))
+        for cut in range(len(full) + 1):
+            prefix = full[:cut]
+            if first_line_complete(prefix):
+                assert clean_translation(strip_reasoning(prefix)) == final, (full, cut)
+    assert first_line_complete("Hello there.\n")
+    assert not first_line_complete("Translation:\n")
+    assert not first_line_complete("English\n")

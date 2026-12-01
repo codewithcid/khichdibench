@@ -72,9 +72,14 @@ def cmd_run(args: argparse.Namespace) -> int:
     backend = make_backend(
         args.backend, args.model, base_url=args.base_url, api_key_env=args.api_key_env,
         concurrency=args.concurrency, batch_size=args.batch_size, revision=args.revision,
+        dtype=args.dtype, device=args.device,
     )
+    meta = {}
+    for kv in args.meta or []:
+        k, _, v = kv.partition("=")
+        meta[k] = int(v) if v.isdigit() else v
     print(f"Evaluating {args.model} ({args.backend}) on {len(tasks)} task(s)")
-    evaluate(backend, tasks, Path(args.out), args.limit)
+    evaluate(backend, tasks, Path(args.out), args.limit, meta=meta)
     print(f"Wrote {Path(args.out)}")
     return 0
 
@@ -87,11 +92,12 @@ def cmd_rescore(args: argparse.Namespace) -> int:
 
     out = Path(args.out)
     models = args.model or [json.loads(p.read_text(encoding="utf-8"))["model"]
-                            for p in sorted(out.glob("*.json"))]
+                            for p in sorted(out.glob("*.json")) if p.name != "all.json"]
     for model in models:
         prev_path = out / f"{slug(model)}.json"
         prev = json.loads(prev_path.read_text(encoding="utf-8")) if prev_path.exists() else {}
-        keep = {k: prev[k] for k in ("backend", "revision", "device", "base_url") if k in prev}
+        keep = {k: prev[k] for k in ("backend", "revision", "device", "dtype", "base_url",
+                                     "params", "requested_in") if k in prev}
         tasks = collect_tasks(list(prev.get("tasks", {})) or None, Path(args.cases))
         print(f"Rescoring {model}")
         evaluate(CachedBackend(model, keep), tasks, out, prev.get("limit"))
@@ -99,13 +105,24 @@ def cmd_rescore(args: argparse.Namespace) -> int:
 
 
 def cmd_report(args: argparse.Namespace) -> int:
-    from .report import leaderboard, load_results
+    import json
 
-    md = leaderboard(load_results(Path(args.results)))
+    from .report import export_json, leaderboard, load_results, update_readme
+
+    results = load_results(Path(args.results))
+    md = leaderboard(results)
     if args.write:
-        Path(args.write).write_text("# KhichdiBench leaderboard\n\n" + md, encoding="utf-8")
+        Path(args.write).write_text("# KhichdiBench leaderboard\n\n" + md, encoding="utf-8",
+                                    newline="\n")
         print(f"Wrote {args.write}")
-    else:
+    if args.readme:
+        changed = update_readme(Path(args.readme), results)
+        print(f"{'Updated' if changed else 'Unchanged'} {args.readme}")
+    if args.json:
+        Path(args.json).write_text(json.dumps(export_json(results), indent=1, ensure_ascii=False)
+                                   + "\n", encoding="utf-8", newline="\n")
+        print(f"Wrote {args.json}")
+    if not (args.write or args.readme or args.json):
         print(md)
     return 0
 
@@ -159,6 +176,11 @@ def main(argv: list[str] | None = None) -> int:
                        "print tasks, case counts, and one rendered prompt per task "
                        "without calling a model"
                    ))
+    s.add_argument("--meta", action="append", metavar="KEY=VALUE",
+                   help="extra fields to store in the result file (repeatable)")
+    s.add_argument("--dtype", default="auto",
+                   help="hf backend: auto (fp16 on GPU, fp32 on CPU), float32, bfloat16, ...")
+    s.add_argument("--device", default="auto", help="hf backend: auto, cpu or cuda")
     s.set_defaults(fn=cmd_run)
 
     s = sub.add_parser("rescore", help="re-score cached outputs (no model needed)")
@@ -169,7 +191,9 @@ def main(argv: list[str] | None = None) -> int:
 
     s = sub.add_parser("report", help="render the leaderboard from results/*.json")
     s.add_argument("--results", default="results")
-    s.add_argument("--write", help="write Markdown to this file instead of stdout")
+    s.add_argument("--write", help="write the full Markdown leaderboard to this file")
+    s.add_argument("--readme", help="refresh the LEADERBOARD block in this README")
+    s.add_argument("--json", help="write the combined results for the Space to this file")
     s.set_defaults(fn=cmd_report)
 
     s = sub.add_parser("credits", help="list case writers and validators (CONTRIBUTORS.md)")
