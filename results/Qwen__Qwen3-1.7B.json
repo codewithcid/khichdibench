@@ -1,11 +1,12 @@
 {
   "model": "Qwen/Qwen3-1.7B",
   "backend": "hf",
-  "revision": null,
+  "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
   "device": "cuda",
   "khichdibench_version": "0.1.0",
   "date": "2026-12-01",
   "limit": 300,
+  "params": 2031739904,
   "tasks": {
     "comi-lingua/mt-en": {
       "metric": "chrf++",

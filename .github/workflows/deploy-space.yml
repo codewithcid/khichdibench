@@ -1,0 +1,45 @@
+# Pushes space/ to the Hugging Face Space. Scores don't need a redeploy (the app reads
+# results/all.json from GitHub); this only runs when the app itself changes.
+# Needs a repository secret HF_TOKEN: a Hugging Face token with write access to the Space.
+name: Deploy Space
+
+on:
+  push:
+    branches: [main]
+    paths: ["space/**", ".github/workflows/deploy-space.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-space
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - name: Upload to Hugging Face
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          SPACE: cidcodes/khichdibench
+        run: |
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::notice::HF_TOKEN secret is not set; skipping the Space deploy."
+            exit 0
+          fi
+          cp results/all.json space/all.json   # offline fallback for the app
+          uv run --no-project --with huggingface_hub python - <<'EOF'
+          import os
+          from huggingface_hub import HfApi
+
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          space = os.environ["SPACE"]
+          api.create_repo(space, repo_type="space", space_sdk="gradio", exist_ok=True)
+          api.upload_folder(folder_path="space", repo_id=space, repo_type="space",
+                            commit_message=f"Deploy {os.environ['GITHUB_SHA'][:7]}")
+          print(f"https://huggingface.co/spaces/{space}")
+          EOF

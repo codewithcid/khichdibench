@@ -1,11 +1,12 @@
 {
   "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
   "backend": "hf",
-  "revision": null,
+  "revision": "31b70e2e869a7173562077fd711b654946d38674",
   "device": "cuda",
   "khichdibench_version": "0.1.0",
   "date": "2026-12-01",
   "limit": 300,
+  "params": 1711376384,
   "tasks": {
     "comi-lingua/mt-en": {
       "metric": "chrf++",

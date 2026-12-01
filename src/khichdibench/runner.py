@@ -84,7 +84,8 @@ def run_task(backend: Backend, cases: list[Case], cache_path: Path,
     with cache_path.open("a", encoding="utf-8") as fh:
         for i in range(0, len(todo), chunk):
             batch = todo[i:i + chunk]
-            reqs = [Request(c, build_messages(c), MAX_NEW_TOKENS[c.task]) for c in batch]
+            reqs = [Request(c, build_messages(c), MAX_NEW_TOKENS[c.task],
+                            first_line_only=c.task == "translation") for c in batch]
             for c, out in zip(batch, backend.generate(reqs), strict=True):
                 cache[c.id] = out
                 fh.write(json.dumps({"id": c.id, "output": out}, ensure_ascii=False) + "\n")
@@ -144,7 +145,7 @@ def score_task(cases: list[Case], outputs: dict[str, str]) -> dict:
 
 
 def evaluate(backend: Backend, tasks: dict[str, list[Case]], out_dir: Path,
-             limit: int | None, log=print) -> dict:
+             limit: int | None, log=print, meta: dict | None = None) -> dict:
     model_slug = slug(backend.model)
     result = {
         "model": backend.model,
@@ -152,6 +153,7 @@ def evaluate(backend: Backend, tasks: dict[str, list[Case]], out_dir: Path,
         "khichdibench_version": __version__,
         "date": dt.date.today().isoformat(),
         "limit": limit,
+        **(meta or {}),
         "tasks": {},
     }
     for tid, all_cases in tasks.items():

@@ -1,0 +1,33 @@
+name: Request a model
+description: Add an open model to the leaderboard. Small models are evaluated automatically.
+title: "Evaluate "
+labels: ["model-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A bot evaluates the model on a free CPU runner and replies here with its scores,
+        usually within a few hours. To run automatically, the model must:
+
+        - be on the Hugging Face Hub and **not gated**,
+        - have **at most 3.2B parameters**,
+        - have **safetensors** weights and a **chat template** (instruct/chat versions),
+        - run without `trust_remote_code`.
+
+        Bigger or gated model? Run `khichdi run` yourself and open a PR with
+        `results/<model>.json`. See the README.
+  - type: input
+    id: model
+    attributes:
+      label: Model
+      description: The Hugging Face model id, nothing else.
+      placeholder: Qwen/Qwen3-1.7B
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: Optional. Why is this model interesting for code-mixed Indian languages?
+    validations:
+      required: false

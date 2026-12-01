@@ -1,0 +1,178 @@
+# The live leaderboard. Requests are issues labeled `model-request` (the "Request a model"
+# form, or the weekly scan of new releases). Each run evaluates one model on a free CPU runner.
+#
+#   pick     reads the queue; rejects models that can't run here, with the reason
+#   eval     runs the model. No write access, no secrets: model files are untrusted input.
+#            safetensors only, no trust_remote_code (see hub.eligibility / HFBackend)
+#   publish  commits results/<model>.json + leaderboard files and replies on the issue
+name: Evaluate models
+
+on:
+  issues:
+    types: [opened, reopened, labeled]
+  schedule:
+    - cron: "17 */3 * * *"   # pick up queued requests
+    - cron: "41 2 * * 1"     # Monday: scan watched orgs for new small models
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Evaluate this model id directly (optional; otherwise the queue)"
+        required: false
+
+concurrency:
+  group: evaluate
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  discover:
+    if: github.event_name == 'schedule' && github.event.schedule == '41 2 * * 1'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync
+      - run: uv run python -m khichdibench.bot discover
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  pick:
+    needs: discover
+    if: >-
+      !cancelled() && (github.event_name != 'issues' ||
+      contains(github.event.issue.labels.*.name, 'model-request'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    outputs:
+      found: ${{ steps.pick.outputs.found }}
+      model: ${{ steps.pick.outputs.model }}
+      slug: ${{ steps.pick.outputs.slug }}
+      issue: ${{ steps.pick.outputs.issue }}
+      dtype: ${{ steps.pick.outputs.dtype }}
+      params: ${{ steps.pick.outputs.params }}
+      revision: ${{ steps.pick.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync
+      - id: pick
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MODEL: ${{ inputs.model }}
+        run: |
+          if [ -n "$MODEL" ]; then
+            uv run python -m khichdibench.bot pick --model "$MODEL"
+          else
+            uv run python -m khichdibench.bot pick
+          fi
+
+  eval:
+    needs: pick
+    if: needs.pick.outputs.found == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    permissions:
+      contents: read
+    env:
+      MODEL: ${{ needs.pick.outputs.model }}
+      SLUG: ${{ needs.pick.outputs.slug }}
+      REVISION: ${{ needs.pick.outputs.revision }}
+      DTYPE: ${{ needs.pick.outputs.dtype }}
+      PARAMS: ${{ needs.pick.outputs.params }}
+      ISSUE: ${{ needs.pick.outputs.issue }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+      - name: Install CPU PyTorch + locked dependencies
+        run: |
+          uv venv
+          uv export --no-hashes --extra local --no-emit-project -o req.txt
+          TORCH=$(grep -oP '^torch==\K[0-9.]+(?=\+cu)' req.txt | head -1)
+          grep -vE '^(torch==|nvidia-|cuda-|triton==)' req.txt > req-cpu.txt
+          uv pip install "torch==$TORCH" --index-url https://download.pytorch.org/whl/cpu
+          uv pip install -r req-cpu.txt
+          uv pip install --no-deps -e .
+      - name: Restore partial outputs from an earlier attempt
+        uses: actions/cache/restore@v6
+        with:
+          path: results/raw/${{ needs.pick.outputs.slug }}
+          key: raw-${{ needs.pick.outputs.slug }}-${{ needs.pick.outputs.revision }}
+          restore-keys: raw-${{ needs.pick.outputs.slug }}-${{ needs.pick.outputs.revision }}-
+      - name: Evaluate
+        run: |
+          args=(--backend hf --device cpu --model "$MODEL" --revision "$REVISION"
+                --dtype "$DTYPE" --limit 300 --batch-size 16 --meta "params=$PARAMS")
+          if [ -n "$ISSUE" ]; then args+=(--meta "requested_in=$ISSUE"); fi
+          .venv/bin/khichdi run "${args[@]}"
+      - name: Save outputs so a retry resumes
+        if: always()
+        uses: actions/cache/save@v6
+        with:
+          path: results/raw/${{ needs.pick.outputs.slug }}
+          key: raw-${{ needs.pick.outputs.slug }}-${{ needs.pick.outputs.revision }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: result
+          path: results/${{ needs.pick.outputs.slug }}.json
+          if-no-files-found: error
+
+  publish:
+    needs: [pick, eval]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    env:
+      MODEL: ${{ needs.pick.outputs.model }}
+      SLUG: ${{ needs.pick.outputs.slug }}
+      ISSUE: ${{ needs.pick.outputs.issue }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync
+      - uses: actions/download-artifact@v8
+        with:
+          name: result
+          path: ${{ runner.temp }}/result
+      - name: Update the leaderboard
+        run: |
+          # take exactly the one expected file from the artifact
+          python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['model']==sys.argv[2]" \
+            "$RUNNER_TEMP/result/$SLUG.json" "$MODEL"
+          cp "$RUNNER_TEMP/result/$SLUG.json" "results/$SLUG.json"
+          uv run khichdi report --write LEADERBOARD.md --readme README.md --json results/all.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results LEADERBOARD.md README.md
+          git commit -m "Leaderboard: add $MODEL${ISSUE:+ (#$ISSUE)}"
+          git pull --rebase
+          git push
+      - name: Reply on the request
+        if: needs.pick.outputs.issue != ''
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: uv run python -m khichdibench.bot done --issue "$ISSUE" --slug "$SLUG"
+
+  report-failure:
+    needs: [pick, eval]
+    if: (failure() || cancelled()) && needs.pick.outputs.issue != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync
+      - run: uv run python -m khichdibench.bot failed --issue "$ISSUE"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE: ${{ needs.pick.outputs.issue }}

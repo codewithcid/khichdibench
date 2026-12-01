@@ -24,6 +24,8 @@ class Request:
     case: Case
     messages: list[dict[str, str]]
     max_new_tokens: int
+    # Stop once the first answer line is done; scoring ignores the rest (translation).
+    first_line_only: bool = False
 
 
 def strip_reasoning(text: str) -> str:
@@ -121,17 +123,52 @@ class OpenAIBackend(Backend):
         return super().info() | {"base_url": self.base_url}
 
 
+def loaded_commit(model: str, revision: str | None = None) -> str | None:
+    """The exact commit the Hugging Face cache resolved ``revision`` to (None if unknown)."""
+    if revision and re.fullmatch(r"[0-9a-f]{40}", revision):
+        return revision
+    try:
+        from huggingface_hub.constants import HF_HUB_CACHE
+    except ImportError:
+        return None
+    ref = os.path.join(HF_HUB_CACHE, "models--" + model.replace("/", "--"), "refs",
+                       revision or "main")
+    try:
+        with open(ref, encoding="utf-8") as fh:
+            return fh.read().strip() or None
+    except OSError:
+        return None
+
+
+class _FirstLineDone:
+    """Per-sequence stopping rule: done once `first_line_complete` holds."""
+
+    def __init__(self, tok, start: int):
+        self.tok, self.start = tok, start
+
+    def __call__(self, input_ids, scores, **kwargs):
+        import torch
+
+        from .metrics import first_line_complete
+
+        texts = self.tok.batch_decode(input_ids[:, self.start:], skip_special_tokens=True)
+        return torch.tensor([first_line_complete(t) for t in texts], dtype=torch.bool,
+                            device=input_ids.device)
+
+
 class HFBackend(Backend):
     name = "hf"
 
     def __init__(self, model: str, batch_size: int = 16, dtype: str = "auto",
-                 revision: str | None = None):
+                 revision: str | None = None, device: str = "auto"):
         super().__init__(model)
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
         self.torch = torch
-        self.device = "cuda" if torch.cuda.is_available() else "cpu"
+        if device == "auto":
+            device = "cuda" if torch.cuda.is_available() else "cpu"
+        self.device = device
         torch_dtype = (
             (torch.float16 if self.device == "cuda" else torch.float32)
             if dtype == "auto" else getattr(torch, dtype)
@@ -140,11 +177,13 @@ class HFBackend(Backend):
         self.tok.padding_side = "left"
         if self.tok.pad_token is None:
             self.tok.pad_token = self.tok.eos_token
+        # safetensors only: pickle weights can execute code when loaded.
         self.lm = AutoModelForCausalLM.from_pretrained(
-            model, revision=revision, dtype=torch_dtype
+            model, revision=revision, dtype=torch_dtype, use_safetensors=True
         ).to(self.device).eval()
+        self.dtype = str(torch_dtype).replace("torch.", "")
         self.batch_size = batch_size
-        self.revision = revision or getattr(self.lm.config, "_commit_hash", None)
+        self.revision = loaded_commit(model, revision) or revision
 
     def _render(self, messages: list[dict[str, str]]) -> str:
         try:
@@ -162,9 +201,16 @@ class HFBackend(Backend):
             prompts = [self._render(r.messages) for r in chunk]
             enc = self.tok(prompts, return_tensors="pt", padding=True,
                            add_special_tokens=False).to(self.device)
+            start = enc["input_ids"].shape[1]
+            stop = None
+            if all(r.first_line_only for r in chunk):
+                from transformers import StoppingCriteriaList
+
+                stop = StoppingCriteriaList([_FirstLineDone(self.tok, start)])
             with self.torch.inference_mode():
                 gen = self.lm.generate(
                     **enc,
+                    stopping_criteria=stop,
                     max_new_tokens=max(r.max_new_tokens for r in chunk),
                     do_sample=False,
                     temperature=None,
@@ -172,13 +218,14 @@ class HFBackend(Backend):
                     top_k=None,
                     pad_token_id=self.tok.pad_token_id,
                 )
-            new = gen[:, enc["input_ids"].shape[1]:]
+            new = gen[:, start:]
             outs.extend(strip_reasoning(t) for t in
                         self.tok.batch_decode(new, skip_special_tokens=True))
         return outs
 
     def info(self) -> dict:
-        return super().info() | {"revision": self.revision, "device": self.device}
+        return super().info() | {"revision": self.revision, "device": self.device,
+                                 "dtype": self.dtype}
 
 
 def make_backend(kind: str, model: str, **kw) -> Backend:
@@ -190,5 +237,6 @@ def make_backend(kind: str, model: str, **kw) -> Backend:
         return OpenAIBackend(model, kw["base_url"], kw.get("api_key_env") or "OPENAI_API_KEY",
                              kw.get("concurrency") or 4)
     if kind == "hf":
-        return HFBackend(model, kw.get("batch_size") or 16, revision=kw.get("revision"))
+        return HFBackend(model, kw.get("batch_size") or 16, dtype=kw.get("dtype") or "auto",
+                         revision=kw.get("revision"), device=kw.get("device") or "auto")
     raise ValueError(f"unknown backend {kind!r}")

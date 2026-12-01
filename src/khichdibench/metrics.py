@@ -70,10 +70,32 @@ def parse_rating(output: str, scale: tuple[int, int]) -> float | None:
     return None
 
 
+_TRANSLATION_PREFIX = re.compile(r"^(?:english\s+)?translation\s*:\s*", re.IGNORECASE)
+_THINK_BLOCK = re.compile(r"<think>.*?</think>", re.DOTALL)
+
+
+def first_line_complete(generated: str) -> bool:
+    """True once more output can't change ``clean_translation(strip_reasoning(output))``.
+
+    Scoring keeps only the first non-empty line after an optional "Translation:" label, so
+    generation can stop as soon as that line has ended. Used as a stopping rule to make CPU
+    runs fast without changing any score.
+    """
+    text = _THINK_BLOCK.sub("", generated)
+    if "<think>" in text:
+        text = text.split("<think>")[0]
+    text = text.lstrip()
+    # Could the text so far still grow into the label? (Its \s can span newlines.)
+    norm = re.sub(r"\s+", " ", text.lower()).strip()
+    if "english translation:".startswith(norm) or "translation:".startswith(norm):
+        return False
+    return re.search(r"\S[^\n]*\n", _TRANSLATION_PREFIX.sub("", text)) is not None
+
+
 def clean_translation(output: str) -> str:
     """Strip common chat-model wrappers ("Translation:", quotes) from a translation."""
     text = (output or "").strip()
-    text = re.sub(r"^(?:english\s+)?translation\s*:\s*", "", text, flags=re.IGNORECASE)
+    text = _TRANSLATION_PREFIX.sub("", text)
     lines = [ln for ln in text.splitlines() if ln.strip()]
     text = lines[0].strip() if lines else ""
     if len(text) >= 2 and text[0] == text[-1] and text[0] in "\"'“”":
