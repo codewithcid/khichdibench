@@ -240,6 +240,46 @@
    }
   },
   {
+   "model": "sarvamai/sarvam-1",
+   "avg": 18.15666666666667,
+   "run_on": "CPU fp32",
+   "params": 2525087744,
+   "date": "2026-12-01",
+   "revision": "e9607337286ddf496d4a2562b194e489dcf3feea",
+   "requested_in": 25,
+   "tasks": {
+    "comi-lingua/mt-en": {
+     "metric": "chrf++",
+     "score": 28.19,
+     "n": 300,
+     "distinct": null,
+     "by_cmi": {
+      "heavy": 28.08,
+      "light": 25.44,
+      "none": 29.92
+     }
+    },
+    "comi-lingua/mt-romanized": {
+     "metric": "chrf++",
+     "score": 7.54,
+     "n": 300,
+     "distinct": null,
+     "by_cmi": {
+      "heavy": 4.88,
+      "light": 8.42,
+      "none": 8.97
+     }
+    },
+    "tanglish-sts": {
+     "metric": "spearman",
+     "score": 18.74,
+     "n": 300,
+     "distinct": 2,
+     "by_cmi": {}
+    }
+   }
+  },
+  {
    "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
    "avg": 10.916666666666666,
    "run_on": "CPU fp32",
