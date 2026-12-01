@@ -1,0 +1,66 @@
+# Writes validators into case files: everyone who approved a merged case PR, and anyone who
+# later comments `/validate` on it. See src/khichdibench/review.py.
+#
+# Security: this job runs with a write token, so it ALWAYS checks out the default branch and
+# never runs code from the pull request. It only reads the PR's reviews and file list from the
+# GitHub API and edits YAML that is already merged.
+name: Record validators
+
+on:
+  pull_request_target:
+    types: [closed]
+    paths: ["cases/**"]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: record-validators
+  cancel-in-progress: false
+
+jobs:
+  record:
+    if: >-
+      (github.event_name == 'pull_request_target' && github.event.pull_request.merged == true) ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+       startsWith(github.event.comment.body, '/validate'))
+    runs-on: ubuntu-latest
+    env:
+      PR: ${{ github.event.pull_request.number || github.event.issue.number }}
+      COMMENTER: ${{ github.event_name == 'issue_comment' && github.event.comment.user.login || '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync
+      - name: Record approvals
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          args=(--pr "$PR" --summary "$RUNNER_TEMP/summary.md")
+          if [ -n "$COMMENTER" ]; then args+=(--commenter "$COMMENTER"); fi
+          uv run python -m khichdibench.review record "${args[@]}"
+          uv run khichdi credits --write CONTRIBUTORS.md
+          uv run khichdi validate
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cases CONTRIBUTORS.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Record validators for #$PR"
+            git pull --rebase
+            git push
+          fi
+      - name: Reply on the PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -s "$RUNNER_TEMP/summary.md" ]; then
+            gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/summary.md"
+          fi

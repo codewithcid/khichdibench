@@ -98,6 +98,18 @@ def cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_credits(args: argparse.Namespace) -> int:
+    from .review import credits_md
+
+    md = credits_md(Path(args.cases))
+    if args.write:
+        Path(args.write).write_text(md, encoding="utf-8", newline="\n")
+        print(f"Wrote {args.write}")
+    else:
+        print(md)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -142,6 +154,11 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--results", default="results")
     s.add_argument("--write", help="write Markdown to this file instead of stdout")
     s.set_defaults(fn=cmd_report)
+
+    s = sub.add_parser("credits", help="list case writers and validators (CONTRIBUTORS.md)")
+    s.add_argument("--cases", default="cases")
+    s.add_argument("--write", help="write Markdown to this file instead of stdout")
+    s.set_defaults(fn=cmd_credits)
 
     args = p.parse_args(argv)
     if getattr(args, "limit", None) == 0:

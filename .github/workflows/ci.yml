@@ -26,3 +26,19 @@ jobs:
         run: uv run khichdi validate
       - name: Tests
         run: uv run pytest -q
+
+  case-review:
+    # Validators are recorded from PR approvals when the PR is merged, never typed by hand.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync
+      - name: Check validators and authorship
+        env:
+          BASE: origin/${{ github.base_ref }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: uv run python -m khichdibench.review guard --base "$BASE" --pr-author "$PR_AUTHOR"

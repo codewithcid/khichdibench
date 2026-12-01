@@ -1,0 +1,49 @@
+# Rules for .github/workflows/labeler.yml
+cases:
+  - changed-files:
+      - any-glob-to-any-file: 'cases/*-en/**'
+needs-validation:
+  - changed-files:
+      - any-glob-to-any-file: 'cases/*-en/**'
+dataset:
+  - changed-files:
+      - any-glob-to-any-file: 'src/khichdibench/sources.py'
+ci:
+  - changed-files:
+      - any-glob-to-any-file: '.github/workflows/**'
+hi-en:
+  - changed-files:
+      - any-glob-to-any-file: 'cases/hi-en/**'
+bn-en:
+  - changed-files:
+      - any-glob-to-any-file: 'cases/bn-en/**'
+mr-en:
+  - changed-files:
+      - any-glob-to-any-file: 'cases/mr-en/**'
+gu-en:
+  - changed-files:
+      - any-glob-to-any-file: 'cases/gu-en/**'
+pa-en:
+  - changed-files:
+      - any-glob-to-any-file: 'cases/pa-en/**'
+ta-en:
+  - changed-files:
+      - any-glob-to-any-file: 'cases/ta-en/**'
+te-en:
+  - changed-files:
+      - any-glob-to-any-file: 'cases/te-en/**'
+kn-en:
+  - changed-files:
+      - any-glob-to-any-file: 'cases/kn-en/**'
+ml-en:
+  - changed-files:
+      - any-glob-to-any-file: 'cases/ml-en/**'
+or-en:
+  - changed-files:
+      - any-glob-to-any-file: 'cases/or-en/**'
+as-en:
+  - changed-files:
+      - any-glob-to-any-file: 'cases/as-en/**'
+ur-en:
+  - changed-files:
+      - any-glob-to-any-file: 'cases/ur-en/**'

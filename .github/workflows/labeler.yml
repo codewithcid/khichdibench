@@ -1,0 +1,17 @@
+# Labels pull requests by the files they touch (rules in .github/labeler.yml), so native
+# speakers can find case PRs in their language. Runs no code from the pull request.
+name: Label PRs
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/labeler@v7
