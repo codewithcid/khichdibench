@@ -2,6 +2,7 @@
 author: codewithcid
 language: ml-en
 script: latin
+validators: [octocat]
 cases:
   - id: "001"
     task: classification
