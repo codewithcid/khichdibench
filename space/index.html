@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KhichdiBench leaderboard</title>
+<meta name="description" content="Live leaderboard: how well language models handle code-mixed Indian languages (Hinglish, Tanglish and more).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;650&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #ffffff; --ink: #191919; --ink-2: #5f5f5f;
+  --line: rgba(11, 11, 11, .10); --grid: #e7e7e7; --accent: #b86e00; --link: #1b64be;
+  --row-hover: #f3f1ec; --chip: #f1ede4;
+  --mix-none: #84b9f3; --mix-light: #257de0; --mix-heavy: #0f4a96;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --line: rgba(255, 255, 255, .10); --grid: #303030; --accent: #f2a600; --link: #84b9f3;
+    --row-hover: #222222; --chip: #262320;
+    --mix-none: #1757ac; --mix-light: #338ced; --mix-heavy: #9dc8f7;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+  --line: rgba(255, 255, 255, .10); --grid: #303030; --accent: #f2a600; --link: #84b9f3;
+  --row-hover: #222222; --chip: #262320;
+  --mix-none: #1757ac; --mix-light: #338ced; --mix-heavy: #9dc8f7;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 15px/1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 32px 16px 56px; }
+a { color: var(--link); }
+h1 { font-size: 2rem; margin: 0 0 4px; letter-spacing: -.01em; }
+h2 { font-size: 1.15rem; margin: 0 0 6px; }
+.lede { color: var(--ink-2); max-width: 54rem; margin: 4px 0; }
+.lede b { color: var(--ink); }
+.links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
+  margin: 24px 0; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  padding: 16px 18px; }
+.tile .v { font-size: 2rem; font-weight: 650; line-height: 1.1; }
+.tile .l { margin-top: 4px; }
+.tile .n { color: var(--ink-2); font-size: .85rem; margin-top: 2px; overflow-wrap: anywhere; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px;
+  overflow-x: auto; }
+.tabs button { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--ink-2);
+  font: inherit; padding: 10px 12px; cursor: pointer; white-space: nowrap; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent);
+  font-weight: 500; }
+.panel[hidden] { display: none; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.filters input, .filters select { font: inherit; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.filters input { flex: 1 1 240px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--line);
+  white-space: nowrap; }
+th { white-space: normal; vertical-align: bottom; line-height: 1.3; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: var(--row-hover); }
+th { font-weight: 500; color: var(--ink-2); font-size: .85rem; }
+th button { all: unset; cursor: pointer; }
+th button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+th .arrow { opacity: .7; margin-left: 2px; }
+td.num, th.num { text-align: right; }
+td.model a { color: var(--ink); text-decoration: none; font-weight: 500; }
+td.model a:hover { text-decoration: underline; }
+.chip { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--chip);
+  color: var(--ink-2); font-size: .8rem; }
+.note { color: var(--ink-2); font-size: .88rem; margin: 10px 2px 0; }
+.empty { padding: 24px; color: var(--ink-2); }
+.chart { padding: 16px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; color: var(--ink-2);
+  font-size: .9rem; margin-bottom: 4px; }
+.legend .k { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
+.legend .axis { margin-left: auto; }
+svg.dots { width: 100%; height: auto; display: block; font: 13px Inter, system-ui, sans-serif; }
+.dots .grid { stroke: var(--grid); }
+.dots .tick { fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+.dots .label { fill: var(--ink); }
+.dots .span { stroke: var(--ink-2); stroke-width: 2; stroke-linecap: round; opacity: .45; }
+.dots circle { stroke: var(--surface); stroke-width: 2; }
+.dots circle.hit { fill: transparent; stroke: none; cursor: default; }
+.m-none { fill: var(--mix-none); } .m-light { fill: var(--mix-light); } .m-heavy { fill: var(--mix-heavy); }
+.tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: .85rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .12); display: none; z-index: 10; }
+.about { max-width: 52rem; }
+.about table { margin: 8px 0 16px; }
+.about td, .about th { white-space: normal; }
+footer { color: var(--ink-2); font-size: .85rem; margin-top: 32px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>KhichdiBench 🍲</h1>
+    <p class="lede"><b>How well do language models understand the way India actually types?</b>
+      Hindi, Tamil, Malayalam and a dozen other languages mixed with English, often in Roman
+      script. Scores are 0-100; higher is better.</p>
+    <div class="links">
+      <a href="https://github.com/codewithcid/khichdibench">GitHub</a>
+      <a href="https://github.com/codewithcid/khichdibench/issues/new?template=model-request.yml">Request a model</a>
+      <a href="https://github.com/codewithcid/khichdibench/blob/main/cases/README.md">Contribute test cases</a>
+    </div>
+  </header>
+
+  <section class="tiles" id="tiles" aria-label="Summary"></section>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" aria-controls="p-board" id="t-board">Leaderboard</button>
+    <button role="tab" aria-selected="false" aria-controls="p-mix" id="t-mix">By code-mixing level</button>
+    <button role="tab" aria-selected="false" aria-controls="p-about" id="t-about">About</button>
+  </nav>
+
+  <section class="panel" id="p-board" role="tabpanel" aria-labelledby="t-board">
+    <div class="filters">
+      <input id="q" type="search" placeholder="Search models" aria-label="Search models">
+      <select id="size" aria-label="Model size">
+        <option value="">All sizes</option><option>&lt; 1B</option><option>1-2B</option>
+        <option>2-4B</option><option>4B+</option>
+      </select>
+    </div>
+    <div class="card table-wrap"><table id="board"></table></div>
+    <p class="note">Avg = mean of the three task scores. Click a column to sort. † = the model gave
+      every pair the same rating, so the correlation is undefined and reported as 0.</p>
+  </section>
+
+  <section class="panel" id="p-mix" role="tabpanel" aria-labelledby="t-mix" hidden>
+    <h2>Hinglish → English translation, split by how mixed the input is</h2>
+    <p class="note" style="margin-top:0">Every model scores lower on code-mixed sentences than on
+      single-language ones. Hover a dot for its value.</p>
+    <div class="card chart" id="mix"></div>
+  </section>
+
+  <section class="panel about" id="p-about" role="tabpanel" aria-labelledby="t-about" hidden>
+    <h2>How models are scored</h2>
+    <p>Zero-shot, greedy decoding, one user message per case, and the same 300 cases per task
+      for every model (a fixed hash-ordered sample). Reasoning blocks are stripped before
+      scoring.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Task</th><th>What the model does</th><th>Metric</th><th>Data</th></tr></thead>
+      <tbody>
+        <tr><td>Hinglish → English</td><td>Translate Devanagari + Latin Hinglish into English</td><td>chrF++</td><td>COMI-LINGUA (CC-BY-4.0)</td></tr>
+        <tr><td>Romanized Hindi</td><td>Rewrite a Hinglish sentence in Roman-script Hindi, WhatsApp style</td><td>chrF++</td><td>COMI-LINGUA (CC-BY-4.0)</td></tr>
+        <tr><td>Tanglish similarity</td><td>Rate how similar two Tanglish sentences are, 0-5</td><td>Spearman × 100</td><td>TanglishSTS (CC-BY-4.0)</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>Run on</b> says where each model ran: the baselines on a laptop GPU in fp16, requested
+      models on GitHub's free CPU runners (fp32 up to 2.6B parameters, bf16 above).</p>
+    <p><b>Code-mixing level</b> comes from the Code-Mixing Index (Das &amp; Gambäck, 2014),
+      computed with script as a proxy for language after removing parenthesised glosses:
+      <i>none</i> is a single-language sentence, <i>heavy</i> is CMI ≥ 17.</p>
+    <h2>Add a model</h2>
+    <p>Open models up to 3.2B parameters (ungated, safetensors, with a chat template, no
+      <code>trust_remote_code</code>) are evaluated automatically:
+      <a href="https://github.com/codewithcid/khichdibench/issues/new?template=model-request.yml">request one</a>.
+      For bigger or API models, run <code>khichdi run</code> and open a pull request with the
+      result.</p>
+    <h2>Cite and license</h2>
+    <p>See <a href="https://github.com/codewithcid/khichdibench/blob/main/CITATION.cff">CITATION.cff</a>.
+      Code: Apache-2.0. Community cases: CC-BY-4.0.</p>
+  </section>
+
+  <footer id="updated"></footer>
+</main>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+const DATA_URL = "https://raw.githubusercontent.com/codewithcid/khichdibench/main/results/all.json";
+const SHORT = {"comi-lingua/mt-en": "Hinglish → English",
+               "comi-lingua/mt-romanized": "Romanized Hindi",
+               "tanglish-sts": "Tanglish similarity"};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+  ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const fmt = (v, d = 1) => v == null ? "—" : Number(v).toFixed(d);
+const sizeOf = p => !p ? "" : p < 1e9 ? "< 1B" : p < 2e9 ? "1-2B" : p < 4e9 ? "2-4B" : "4B+";
+
+let DATA = null, sortKey = "rank", sortDir = 1;
+
+async function load() {
+  for (const url of [DATA_URL, "all.json"]) {
+    try {
+      const r = await fetch(url, {cache: "no-cache", signal: AbortSignal.timeout(6000)});
+      if (r.ok) return await r.json();
+    } catch (e) { /* slow or blocked: try the bundled copy */ }
+  }
+  throw new Error("no data");
+}
+
+function tiles(d) {
+  const best = d.models[0];
+  const rom = d.models.map(m => m.tasks["comi-lingua/mt-romanized"]?.score).filter(v => v != null);
+  const tile = (v, l, n = "") =>
+    `<div class="tile"><div class="v">${v}</div><div class="l">${l}</div>${n ? `<div class="n">${n}</div>` : ""}</div>`;
+  document.getElementById("tiles").innerHTML =
+    tile(d.models.length, "models evaluated") +
+    tile(best ? fmt(best.avg) : "—", "best average score", best ? esc(best.model) : "") +
+    tile(rom.length ? fmt(Math.max(...rom)) : "—", "best score at writing Hindi in Roman script",
+         "out of 100. Most models answer in Devanagari instead");
+}
+
+function rows(d) {
+  return d.models.map((m, i) => {
+    const r = {rank: i + 1, model: m.model, avg: m.avg, params: m.params, run_on: m.run_on,
+               date: m.date, flags: {}};
+    for (const t of d.core_tasks) {
+      r[t] = m.tasks[t]?.score ?? null;
+      r.flags[t] = m.tasks[t]?.distinct === 1;
+    }
+    return r;
+  });
+}
+
+function renderBoard() {
+  const d = DATA, q = document.getElementById("q").value.trim().toLowerCase();
+  const size = document.getElementById("size").value;
+  let rs = rows(d).filter(r => (!q || r.model.toLowerCase().includes(q)) &&
+                               (!size || sizeOf(r.params) === size));
+  rs.sort((a, b) => {
+    const x = a[sortKey], y = b[sortKey];
+    if (x == null) return 1; if (y == null) return -1;
+    return (typeof x === "string" ? x.localeCompare(y) : x - y) * sortDir;
+  });
+  const cols = [["rank", "#", "num"], ["model", "Model", ""], ["avg", "Avg", "num"],
+    ...d.core_tasks.map(t => [t, SHORT[t] || t, "num"]),
+    ["params", "Params (B)", "num"], ["run_on", "Run on", ""], ["date", "Evaluated", ""]];
+  const head = cols.map(([k, label, cls]) => {
+    const arrow = k === sortKey ? `<span class="arrow">${sortDir > 0 ? "↑" : "↓"}</span>` : "";
+    const sorted = k === sortKey ? (sortDir > 0 ? "ascending" : "descending") : "none";
+    return `<th class="${cls}" aria-sort="${sorted}"><button data-k="${k}">${esc(label)}${arrow}</button></th>`;
+  }).join("");
+  const body = rs.map(r => "<tr>" + cols.map(([k, , cls]) => {
+    if (k === "model") return `<td class="model"><a href="https://huggingface.co/${esc(r.model)}">${esc(r.model)}</a></td>`;
+    if (k === "params") return `<td class="num">${r.params ? fmt(r.params / 1e9, 2) : "—"}</td>`;
+    if (k === "run_on") return `<td><span class="chip">${esc(r.run_on)}</span></td>`;
+    if (k === "date" || k === "rank") return `<td class="${cls}">${esc(r[k])}</td>`;
+    return `<td class="num">${fmt(r[k])}${r.flags[k] ? "†" : ""}</td>`;
+  }).join("") + "</tr>").join("");
+  document.getElementById("board").innerHTML = `<thead><tr>${head}</tr></thead><tbody>${
+    body || `<tr><td class="empty" colspan="${cols.length}">No models match.</td></tr>`}</tbody>`;
+}
+
+function renderMix(task = "comi-lingua/mt-en") {
+  const d = DATA, buckets = d.cmi_buckets.map(b => b[0]);
+  const rs = d.models.map(m => [m.model, m.tasks[task]?.by_cmi || {}])
+                     .filter(([, by]) => Object.keys(by).length);
+  const el = document.getElementById("mix");
+  if (!rs.length) { el.innerHTML = '<p class="empty">No breakdown yet.</p>'; return; }
+  const vals = rs.flatMap(([, by]) => Object.values(by));
+  const lo = Math.max(0, Math.floor(Math.min(...vals) / 10) * 10);
+  const hi = Math.min(100, Math.floor(Math.max(...vals) / 10) * 10 + 10);
+  const narrow = el.clientWidth < 560;
+  const labelW = narrow ? 150 : 270, plotW = narrow ? 200 : 520, rowH = 32, top = 12;
+  const W = labelW + plotW + 20, H = top + rowH * rs.length + 28;
+  const x = v => labelW + (v - lo) / (hi - lo) * plotW;
+  let s = `<svg class="dots" viewBox="0 0 ${W} ${H}" role="img" aria-label="Translation score by code-mixing level">`;
+  for (let t = lo; t <= hi; t += 10)
+    s += `<line class="grid" x1="${x(t)}" x2="${x(t)}" y1="${top - 4}" y2="${H - 22}"/>` +
+         `<text class="tick" x="${x(t)}" y="${H - 6}" text-anchor="middle">${t}</text>`;
+  rs.forEach(([name, by], i) => {
+    const y = top + i * rowH + rowH / 2;
+    const vs = buckets.filter(b => b in by).map(b => by[b]);
+    let short = narrow ? name.split("/").pop() : name;
+    const max = narrow ? 17 : 36;
+    if (short.length > max) short = short.slice(0, max - 1) + "…";
+    s += `<text class="label" x="${labelW - 12}" y="${y + 4}" text-anchor="end">${esc(short)}<title>${esc(name)}</title></text>`;
+    if (vs.length > 1)
+      s += `<line class="span" x1="${x(Math.min(...vs))}" x2="${x(Math.max(...vs))}" y1="${y}" y2="${y}"/>`;
+    for (const b of buckets) if (b in by)
+      s += `<circle class="m-${b}" cx="${x(by[b])}" cy="${y}" r="6"/>` +
+           `<circle class="hit" cx="${x(by[b])}" cy="${y}" r="12" data-tip="${esc(name)} · ${b} mixing · ${fmt(by[b])} chrF++"/>`;
+  });
+  s += "</svg>";
+  const key = buckets.map(b => `<span class="k"><svg width="12" height="12"><circle class="m-${b}" cx="6" cy="6" r="5"/></svg>${b}</span>`).join("");
+  el.innerHTML = `<div class="legend">${key}<span class="axis">chrF++ (higher is better)</span></div>${s}`;
+}
+
+const tip = document.getElementById("tip");
+document.addEventListener("pointermove", e => {
+  const t = e.target.closest?.("[data-tip]");
+  if (!t) { tip.style.display = "none"; return; }
+  tip.textContent = t.dataset.tip;
+  tip.style.display = "block";
+  const w = tip.offsetWidth;
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - w - 8) + "px";
+  tip.style.top = (e.clientY + 14) + "px";
+});
+
+document.querySelector(".tabs").addEventListener("click", e => {
+  const btn = e.target.closest("button"); if (!btn) return;
+  for (const b of document.querySelectorAll(".tabs button")) {
+    const on = b === btn;
+    b.setAttribute("aria-selected", on);
+    document.getElementById(b.getAttribute("aria-controls")).hidden = !on;
+  }
+  if (btn.id === "t-mix") renderMix();
+  history.replaceState(null, "", btn.id === "t-board" ? location.pathname : "#" + btn.id.slice(2));
+});
+document.getElementById("board").addEventListener("click", e => {
+  const k = e.target.closest("button")?.dataset.k; if (!k) return;
+  if (k === sortKey) sortDir = -sortDir;
+  else { sortKey = k; sortDir = ["rank", "model", "run_on"].includes(k) ? 1 : -1; }
+  renderBoard();
+});
+document.getElementById("q").addEventListener("input", renderBoard);
+document.getElementById("size").addEventListener("change", renderBoard);
+addEventListener("resize", () => { if (!document.getElementById("p-mix").hidden) renderMix(); });
+
+load().then(d => {
+  DATA = d;
+  tiles(d); renderBoard();
+  const deep = document.getElementById("t-" + location.hash.slice(1));
+  if (deep) deep.click(); else renderMix();
+  const dates = d.models.map(m => m.date).filter(Boolean).sort();
+  document.getElementById("updated").textContent =
+    `${d.models.length} models · latest evaluation ${dates.at(-1) || "—"} · data from GitHub`;
+}).catch(() => {
+  document.getElementById("board").innerHTML =
+    '<tbody><tr><td class="empty">Couldn\'t load results. Try again in a minute.</td></tr></tbody>';
+});
+</script>
+</body>
+</html>
