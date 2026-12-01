@@ -98,7 +98,10 @@ You don't need to know any ML to help. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 - 🗣️ **Speak a code-mixed language?** [Write 10 cases](cases/README.md) in 20 minutes.
 - ✅ **Check other people's cases.** A community case counts only after two other native
-  speakers confirm it.
+  speakers approve it on GitHub. Find PRs in your language under the
+  [`needs-validation`](https://github.com/codewithcid/khichdibench/pulls?q=is%3Apr+label%3Aneeds-validation)
+  label, or merged files in [CONTRIBUTORS.md](CONTRIBUTORS.md#waiting-for-validators).
+  Everyone who writes or validates a case is credited in [CONTRIBUTORS.md](CONTRIBUTORS.md).
 - 🐍 **Write Python?** Add a dataset adapter or a backend, or pick a
   [`good first issue`](https://github.com/codewithcid/khichdibench/labels/good%20first%20issue).
 

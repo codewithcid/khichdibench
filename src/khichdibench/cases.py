@@ -29,7 +29,7 @@ from pydantic import ValidationError
 
 from .schema import Case
 
-FILE_KEYS = {"author", "language", "script", "license", "cases"}
+FILE_KEYS = {"author", "language", "script", "license", "validators", "pr", "cases"}
 INHERITED = ("language", "script", "author")
 MIN_VALIDATORS = 2
 
@@ -80,7 +80,10 @@ def load_file(path: Path) -> LoadReport:
         seen.add(local)
         data["id"] = f"community/{data.get('language', 'xx')}/{path.stem}/{local}".lower()
         data["source"] = "community"
-        if data.get("author") in data.get("validators", []):
+        # File-level validators (recorded by the review bot) apply to every case in the file.
+        data["validators"] = sorted({str(v).lower() for v in
+                                     (doc.get("validators") or []) + (raw.get("validators") or [])})
+        if str(data.get("author", "")).lower() in data["validators"]:
             rep.errors.append(f"{path}: case {local!r}: authors cannot validate their own case")
             continue
         try:

@@ -5,7 +5,7 @@ Thanks for helping. There are three ways in, and two of them need no code at all
 | You are... | Do this | Time |
 |---|---|---|
 | A native speaker of any Indian language | [Write cases](cases/README.md) in your language | 15-30 min |
-| A native speaker | Validate someone else's cases (PRs labeled `needs-validation`) | 5-10 min |
+| A native speaker | [Validate someone else's cases](cases/README.md#validating-someone-elses-cases-5-minutes-no-code): read them, then approve the PR | 5-10 min |
 | A Python developer | Add a dataset adapter, a backend, or fix a `good first issue` | 1-3 h |
 
 ## Setup
@@ -56,8 +56,9 @@ closed.
 
 ## Recognition
 
-Every contributor, including case writers and validators, is listed in the README via the
-all-contributors bot, and credited by name in release notes.
+Everyone who writes or validates a case is listed in [CONTRIBUTORS.md](CONTRIBUTORS.md), with
+counts per person. It updates automatically when a case PR is merged. Code contributors
+appear in GitHub's contributor graph, and everyone is credited by name in release notes.
 
 ## Code of Conduct
 
