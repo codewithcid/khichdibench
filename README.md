@@ -132,6 +132,12 @@ You don't need to know any ML to help. See [CONTRIBUTING.md](CONTRIBUTING.md).
   automatic, reproducible, and open data.
 - [IndicLLMs](https://indicllms.com/) includes a Hinglish column, where top models score
   95-100. We focus on harder, more heavily mixed and romanized text across many language pairs.
+- [CodeMixBench](https://aclanthology.org/2025.emnlp-main.109/) (EMNLP 2025) evaluates
+  code-mixing across 18 languages worldwide, including Hindi, Bengali, Marathi, Nepali and
+  Tamil. Its reasoning sets (code-mixed MMLU, GSM8K and TruthfulQA) are synthesized from English
+  benchmarks. KhichdiBench is narrower and complementary: Indian language pairs only, text written
+  by people rather than generated, scores broken down by how heavily each input is mixed, and
+  an open-ended suite that grows through community contributions.
 - Datasets: [COMI-LINGUA](https://arxiv.org/abs/2503.21670),
   [Indi-RomCoM](https://arxiv.org/abs/2606.30790), [LinCE](https://ritual.uh.edu/lince/),
   [TanglishSTS](https://hf.co/datasets/vishnu-n/TanglishSTS).

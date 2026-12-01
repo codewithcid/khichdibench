@@ -55,9 +55,12 @@ maps its mixing levels onto `cmi`.
 
 **11. Romanized CMI with a word-level language-ID model** [enhancement, python, ml]
 `script_cmi` only works when English is in Latin script and the Indic language is in native
-script. For fully romanized text (Tanglish), use a word-level LID model (e.g. the open
-`bhasha-lid` models on HF) to tag tokens, then reuse `metrics.cmi`. Done when TanglishSTS
-cases get a `cmi` value and the leaderboard shows a mixing breakdown for them.
+script. For fully romanized text (Tanglish), tag each token's language with a word-level
+language-ID (LID) model, then reuse `metrics.cmi`. Few ready-made models exist: survey what's
+on the HF Hub first (one example is a Malayalam-English tagger,
+`Anjana2002/Language-Identification-for-Malayalam-English-Code-Mixed-Text`), or train a small
+tagger on token-level LID data such as COMI-LINGUA's LID task. Done when TanglishSTS cases
+get a `cmi` value and the leaderboard shows a mixing breakdown for them.
 
 **12. `khichdi run --dry-run`** [enhancement, good first issue, python]
 Print the tasks, case counts and one rendered prompt per task without calling a model.
