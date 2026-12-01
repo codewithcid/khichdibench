@@ -16,6 +16,7 @@ from .metrics import (
     chrf_pp,
     clean_translation,
     cmi_bucket,
+    is_roman_script,
     parse_choice,
     parse_rating,
     spearman,
@@ -104,9 +105,11 @@ def score_task(cases: list[Case], outputs: dict[str, str]) -> dict:
             unparsed += pred is None
             per_case.append((c, 1.0 if pred == c.answer else 0.0))
     elif kind == "translation":
+        roman = 0
         for c in cases:
             hyp = clean_translation(outputs.get(c.id, ""))
             unparsed += not hyp
+            roman += is_roman_script(hyp)
             per_case.append((c, chrf_pp(hyp, c.references or [])))
     else:
         golds, preds = [], []
@@ -134,7 +137,7 @@ def score_task(cases: list[Case], outputs: dict[str, str]) -> dict:
         if b and s is not None:
             by_bucket[b].append(s)
     scale = 100.0 if kind == "classification" else 1.0
-    return {
+    result = {
         "metric": METRIC[kind],
         "score": round(mean(scores) * scale, 2),
         "n": len(cases),
@@ -142,6 +145,10 @@ def score_task(cases: list[Case], outputs: dict[str, str]) -> dict:
         "by_cmi": {b: {"score": round(mean(v) * scale, 2), "n": len(v)}
                    for b, v in sorted(by_bucket.items())},
     }
+    if kind == "translation":
+        # % of answers written entirely in Roman script: the point of romanization tasks.
+        result["roman_share"] = round(100 * roman / len(cases), 1)
+    return result
 
 
 def evaluate(backend: Backend, tasks: dict[str, list[Case]], out_dir: Path,

@@ -23,15 +23,17 @@ reports how scores change as text gets *more* mixed.
 <!-- LEADERBOARD:START -->
 Live, sortable version: **[KhichdiBench on Hugging Face Spaces](https://huggingface.co/spaces/cidcodes/khichdibench)**. Zero-shot, greedy decoding, 300 cases per task.
 
-| # | Model | Avg | mt-en<br><sub>chrf++</sub> | mt-romanized<br><sub>chrf++</sub> | tanglish-sts<br><sub>Spearman ×100</sub> | Run on |
-|---|---|---|---|---|---|---|
-| 1 | `Qwen/Qwen3-1.7B` | **41.4** | 56.5 | 11.6 | 56.3 | GPU fp16 |
-| 2 | `HuggingFaceTB/SmolLM2-1.7B-Instruct` | **36.8** | 39.4 | 10.2 | 60.7 | GPU fp16 |
-| 3 | `Qwen/Qwen2.5-1.5B-Instruct` | **29.4** | 44.0 | 9.2 | 35.0 | GPU fp16 |
-| 4 | `Qwen/Qwen2.5-0.5B-Instruct` | **21.1** | 30.6 | 13.5 | 19.2 | GPU fp16 |
-| 5 | `Qwen/Qwen3-0.6B` | **18.5** | 41.6 | 13.9 | 0.0† | GPU fp16 |
-| 6 | `sarvamai/sarvam-1` | **18.2** | 28.2 | 7.5 | 18.7 | CPU fp32 |
-| 7 | `HuggingFaceTB/SmolLM2-360M-Instruct` | **10.9** | 25.1 | 9.5 | -1.8 | CPU fp32 |
+| # | Model | Avg | mt-en<br><sub>chrf++</sub> | mt-romanized<br><sub>chrf++</sub> | tanglish-sts<br><sub>Spearman ×100</sub> | Roman script<br><sub>% of answers</sub> | Run on |
+|---|---|---|---|---|---|---|---|
+| 1 | `Qwen/Qwen3-1.7B` | **41.4** | 56.5 | 11.6 | 56.3 | 0% | GPU fp16 |
+| 2 | `HuggingFaceTB/SmolLM2-1.7B-Instruct` | **36.8** | 39.4 | 10.2 | 60.7 | 0% | GPU fp16 |
+| 3 | `Qwen/Qwen2.5-1.5B-Instruct` | **29.4** | 44.0 | 9.2 | 35.0 | 1% | GPU fp16 |
+| 4 | `Qwen/Qwen2.5-0.5B-Instruct` | **21.1** | 30.6 | 13.5 | 19.2 | 14% | GPU fp16 |
+| 5 | `Qwen/Qwen3-0.6B` | **18.5** | 41.6 | 13.9 | 0.0† | 15% | GPU fp16 |
+| 6 | `sarvamai/sarvam-1` | **18.2** | 28.2 | 7.5 | 18.7 | — | CPU fp32 |
+| 7 | `HuggingFaceTB/SmolLM2-360M-Instruct` | **10.9** | 25.1 | 9.5 | -1.8 | — | CPU fp32 |
+
+**Roman script** = share of romanized-Hindi answers written entirely in Roman script, which is what the task asks for. The rest contain Devanagari (or are empty).
 
 † Gave every pair the same rating, so the correlation is undefined and reported as 0.
 
@@ -43,9 +45,10 @@ Full table, including the code-mixing breakdown: [LEADERBOARD.md](LEADERBOARD.md
 ### Baseline findings
 
 - **No model can write Hindi in Roman script.** When asked to rewrite a sentence "in Roman
-  (Latin) script the way people type on WhatsApp", 85-100% of outputs stay in Devanagari;
-  the 1.7B models do it 100% of the time. The best mt-romanized score is 13.9 chrF++. This is
-  how hundreds of millions of people actually type, and these models can't produce it.
+  (Latin) script the way people type on WhatsApp", at most 15% of any baseline model's answers
+  are fully in Roman script (the **Roman script** column); the 1.7B models manage 0%. The best
+  mt-romanized score is 13.9 chrF++. This is how hundreds of millions of people actually type,
+  and these models can't produce it.
 - **Mixed sentences are harder to translate.** Every model scores lower on code-mixed
   sentences than on unmixed ones, by 6-12 chrF++ in its weaker mixed bucket
   (Qwen3-1.7B: 63.6 unmixed → 51.4 heavy). The buckets hold different sentences, so this is

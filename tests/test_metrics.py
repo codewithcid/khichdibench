@@ -112,3 +112,13 @@ def test_first_line_complete_never_changes_the_score():
     assert first_line_complete("Hello there.\n")
     assert not first_line_complete("Translation:\n")
     assert not first_line_complete("English\n")
+
+
+def test_is_roman_script():
+    from khichdibench.metrics import is_roman_script
+
+    assert is_roman_script("kal office mein late tak rukna padega")
+    assert not is_roman_script("कल office में late तक रुकना पड़ेगा")   # mixed counts as not Roman
+    assert not is_roman_script("मैं घर जा रहा हूँ")
+    assert not is_roman_script("")
+    assert not is_roman_script("123 !!")

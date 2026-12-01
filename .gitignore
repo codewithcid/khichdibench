@@ -7,8 +7,7 @@ dist/
 build/
 *.egg-info/
 .env
-# raw model outputs are large; the scored results/*.json are committed
-results/raw/
+# results/raw/ (every model answer, ~150 KB per model) is committed so any score can be audited
 
 # copied in at deploy time by .github/workflows/deploy-space.yml
 space/all.json

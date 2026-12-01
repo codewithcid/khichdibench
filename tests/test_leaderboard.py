@@ -171,3 +171,21 @@ def test_scores_comment():
     data = export_json(RESULTS)
     msg = scores_comment(RESULTS[0], data)
     assert "#2 of 2" in msg and "tanglish-sts" in msg
+
+
+def test_roman_share_and_column(tmp_path):
+    from khichdibench.report import leaderboard
+    from khichdibench.runner import score_task
+    from khichdibench.schema import Case
+
+    cases = [Case(id=f"t/r/{i}", task="translation", language="hi-en", script="mixed",
+                  instruction="x", input="y", references=["ghar ja raha hoon"]) for i in range(4)]
+    outs = {"t/r/0": "ghar ja raha hoon", "t/r/1": "घर जा रहा हूँ",
+            "t/r/2": "ghar जा raha", "t/r/3": "main ghar ja raha"}
+    res = score_task(cases, outs)
+    assert res["roman_share"] == 50.0
+    r = result("C/x", 40.0, 0.3)
+    r["tasks"]["comi-lingua/mt-romanized"]["roman_share"] = 50.0
+    md = leaderboard([r])
+    assert "Roman script" in md and "| 50% |" in md
+    assert export_json([r])["models"][0]["tasks"]["comi-lingua/mt-romanized"]["roman_share"] == 50.0
