@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use KhichdiBench, please cite it as below, and also cite the datasets it builds on (see README)."
+title: "KhichdiBench: an open, community-built benchmark for code-mixed Indian languages"
+type: software
+authors:
+  - family-names: S
+    given-names: Sidhardh
+license: Apache-2.0
+repository-code: "https://github.com/codewithcid/khichdibench"
+version: 0.1.0
+date-released: 2026-12-01
+keywords:
+  - code-mixing
+  - benchmark
+  - Hinglish
+  - Tanglish
+  - Indian languages
+  - LLM evaluation

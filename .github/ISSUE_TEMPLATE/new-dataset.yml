@@ -1,0 +1,23 @@
+name: Suggest a dataset
+description: Point us to an openly licensed code-mixed dataset we could add
+labels: ["dataset"]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Link (Hugging Face, GitHub, paper)
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: License
+      description: Must allow redistribution of derived evaluations (CC-BY, MIT, Apache, ...)
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Languages, task, size, and whether it is human-written
+    validations:
+      required: true

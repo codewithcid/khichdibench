@@ -1,0 +1,27 @@
+# KhichdiBench leaderboard
+
+| # | Model | Avg | comi-lingua/mt-en<br><sub>chrf++</sub> | comi-lingua/mt-romanized<br><sub>chrf++</sub> | tanglish-sts<br><sub>spearman</sub> |
+|---|---|---|---|---|---|
+| 1 | `Qwen/Qwen3-1.7B` | **41.4** | 56.5 | 11.6 | 56.3 |
+| 2 | `HuggingFaceTB/SmolLM2-1.7B-Instruct` | **36.8** | 39.4 | 10.2 | 60.7 |
+| 3 | `Qwen/Qwen2.5-1.5B-Instruct` | **29.4** | 44.0 | 9.2 | 35.0 |
+| 4 | `Qwen/Qwen2.5-0.5B-Instruct` | **21.1** | 30.6 | 13.5 | 19.2 |
+| 5 | `Qwen/Qwen3-0.6B` | **18.5** | 41.6 | 13.9 | 0.0† |
+
+All scores are on a 0-100 scale (Spearman's rho is multiplied by 100). Avg covers the dataset-backed tasks only.
+
+† The model gave every item the same rating, so the correlation is undefined and reported as 0.
+
+### Score by amount of code-mixing
+
+CMI = Code-Mixing Index (0 = one language, higher = more mixed). Buckets: none [0, 0.01), light [0.01, 17), heavy [17, 100).
+
+| Model | comi-lingua/mt-en · none | comi-lingua/mt-en · light | comi-lingua/mt-en · heavy | comi-lingua/mt-romanized · none | comi-lingua/mt-romanized · light | comi-lingua/mt-romanized · heavy |
+|---|---|---|---|---|---|---|
+| `Qwen/Qwen3-1.7B` | 63.6 | 52.0 | 51.4 | 17.4 | 5.9 | 8.4 |
+| `HuggingFaceTB/SmolLM2-1.7B-Instruct` | 43.2 | 34.9 | 38.2 | 17.2 | 5.0 | 5.0 |
+| `Qwen/Qwen2.5-1.5B-Instruct` | 51.0 | 39.7 | 39.1 | 15.1 | 4.7 | 5.1 |
+| `Qwen/Qwen2.5-0.5B-Instruct` | 33.2 | 27.5 | 29.7 | 18.8 | 8.9 | 10.3 |
+| `Qwen/Qwen3-0.6B` | 45.7 | 39.1 | 38.6 | 17.8 | 10.3 | 11.6 |
+
+Cases per bucket: comi-lingua/mt-en · heavy = 109, comi-lingua/mt-en · light = 71, comi-lingua/mt-en · none = 120, comi-lingua/mt-romanized · heavy = 94, comi-lingua/mt-romanized · light = 79, comi-lingua/mt-romanized · none = 127.

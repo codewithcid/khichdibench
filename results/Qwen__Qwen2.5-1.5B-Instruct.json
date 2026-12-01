@@ -1,0 +1,59 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "backend": "hf",
+  "revision": null,
+  "device": "cuda",
+  "khichdibench_version": "0.1.0",
+  "date": "2026-12-01",
+  "limit": 300,
+  "tasks": {
+    "comi-lingua/mt-en": {
+      "metric": "chrf++",
+      "score": 44.01,
+      "n": 300,
+      "unparsed": 0,
+      "by_cmi": {
+        "heavy": {
+          "score": 39.11,
+          "n": 109
+        },
+        "light": {
+          "score": 39.74,
+          "n": 71
+        },
+        "none": {
+          "score": 50.99,
+          "n": 120
+        }
+      }
+    },
+    "comi-lingua/mt-romanized": {
+      "metric": "chrf++",
+      "score": 9.24,
+      "n": 300,
+      "unparsed": 0,
+      "by_cmi": {
+        "heavy": {
+          "score": 5.13,
+          "n": 94
+        },
+        "light": {
+          "score": 4.72,
+          "n": 79
+        },
+        "none": {
+          "score": 15.09,
+          "n": 127
+        }
+      }
+    },
+    "tanglish-sts": {
+      "metric": "spearman",
+      "score": 0.3504,
+      "n": 300,
+      "unparsed": 192,
+      "distinct": 3,
+      "by_cmi": {}
+    }
+  }
+}

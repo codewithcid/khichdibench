@@ -1,0 +1,22 @@
+# EXAMPLE FILE: shows the format. Cases in cases/_examples/ are never scored.
+# Copy this file to cases/<language>/<your-github-handle>-<topic>.yaml and write your own.
+author: khichdibench-maintainers
+language: hi-en
+script: latin
+cases:
+  - id: "001"
+    task: classification
+    instruction: "Is the speaker happy, upset, or neutral about the delivery? Reply with one word: happy, upset or neutral."
+    input: "bhai order 3 din late aaya aur box bhi phata hua tha, never ordering again"
+    choices: [happy, upset, neutral]
+    answer: upset
+    tags: [sentiment, e-commerce]
+
+  - id: "002"
+    task: translation
+    instruction: "Translate this message into English. Reply with only the translation."
+    input: "kal ka plan cancel kar de, mujhe office mein late tak rukna padega"
+    references:
+      - "Cancel tomorrow's plan, I'll have to stay late at the office."
+      - "Cancel the plan for tomorrow, I have to stay late at work."
+    tags: [chat, everyday]

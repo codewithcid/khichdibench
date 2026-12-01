@@ -1,0 +1,38 @@
+name: I want to write cases
+description: Tell us which language and topic you'd like to cover, and we'll help you get started
+labels: ["cases", "good first issue"]
+body:
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language pair
+      options:
+        - hi-en (Hinglish)
+        - bn-en (Bengali-English)
+        - mr-en (Marathi-English)
+        - gu-en (Gujarati-English)
+        - pa-en (Punjabi-English)
+        - ta-en (Tanglish)
+        - te-en (Telugu-English)
+        - kn-en (Kannada-English)
+        - ml-en (Malayalam-English)
+        - or-en (Odia-English)
+        - as-en (Assamese-English)
+        - ur-en (Urdu-English)
+        - Other (tell us below)
+    validations:
+      required: true
+  - type: input
+    id: topic
+    attributes:
+      label: Topic
+      description: e.g. movie reviews, cricket banter, family WhatsApp, customer support, college slang
+    validations:
+      required: true
+  - type: checkboxes
+    id: native
+    attributes:
+      label: Confirmation
+      options:
+        - label: I am a native or fluent speaker, and I will write the cases myself (not with AI)
+          required: true
