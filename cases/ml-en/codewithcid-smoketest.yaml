@@ -1,0 +1,11 @@
+# SMOKE TEST for the review workflow. This PR is closed without merging.
+author: codewithcid
+language: ml-en
+script: latin
+cases:
+  - id: "001"
+    task: classification
+    instruction: "Is this review positive or negative? Reply with one word."
+    input: "padam adipoli aayirunnu"
+    choices: [positive, negative]
+    answer: positive
