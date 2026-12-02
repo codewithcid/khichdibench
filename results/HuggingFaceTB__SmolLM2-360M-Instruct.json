@@ -4,10 +4,10 @@
   "revision": "a10cc1512eabd3dde888204e902eca88bddb4951",
   "device": "cpu",
   "dtype": "float32",
+  "params": 361821120,
   "khichdibench_version": "0.1.0",
   "date": "2026-12-01",
   "limit": 300,
-  "params": 361821120,
   "tasks": {
     "comi-lingua/mt-en": {
       "metric": "chrf++",
@@ -27,7 +27,8 @@
           "score": 27.17,
           "n": 120
         }
-      }
+      },
+      "roman_share": 83.3
     },
     "comi-lingua/mt-romanized": {
       "metric": "chrf++",
@@ -47,7 +48,8 @@
           "score": 15.91,
           "n": 127
         }
-      }
+      },
+      "roman_share": 0.0
     },
     "tanglish-sts": {
       "metric": "spearman",

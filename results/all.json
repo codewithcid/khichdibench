@@ -256,7 +256,7 @@
   },
   {
    "model": "sarvamai/sarvam-1",
-   "avg": 18.15666666666667,
+   "avg": 18.220000000000002,
    "run_on": "CPU fp32",
    "params": 2525087744,
    "date": "2026-12-01",
@@ -265,26 +265,26 @@
    "tasks": {
     "comi-lingua/mt-en": {
      "metric": "chrf++",
-     "score": 28.19,
+     "score": 28.42,
      "n": 300,
      "distinct": null,
      "roman_share": 51.3,
      "by_cmi": {
-      "heavy": 28.08,
-      "light": 25.44,
-      "none": 29.92
+      "heavy": 28.3,
+      "light": 25.63,
+      "none": 30.18
      }
     },
     "comi-lingua/mt-romanized": {
      "metric": "chrf++",
-     "score": 7.54,
+     "score": 7.5,
      "n": 300,
      "distinct": null,
      "roman_share": 5.0,
      "by_cmi": {
-      "heavy": 4.88,
-      "light": 8.42,
-      "none": 8.97
+      "heavy": 4.81,
+      "light": 8.39,
+      "none": 8.94
      }
     },
     "tanglish-sts": {
@@ -311,7 +311,7 @@
      "score": 25.05,
      "n": 300,
      "distinct": null,
-     "roman_share": null,
+     "roman_share": 83.3,
      "by_cmi": {
       "heavy": 26.24,
       "light": 19.64,
@@ -323,7 +323,7 @@
      "score": 9.52,
      "n": 300,
      "distinct": null,
-     "roman_share": null,
+     "roman_share": 0.0,
      "by_cmi": {
       "heavy": 5.23,
       "light": 4.36,
