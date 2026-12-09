@@ -122,3 +122,13 @@ def test_is_roman_script():
     assert not is_roman_script("मैं घर जा रहा हूँ")
     assert not is_roman_script("")
     assert not is_roman_script("123 !!")
+
+
+def test_cut_at_eos():
+    from khichdibench.metrics import cut_at_eos
+
+    assert cut_at_eos("मैं घर जा रहा हूँ। </s>") == "मैं घर जा रहा हूँ। "
+    assert cut_at_eos("yes<|im_end|>\nmore") == "yes"
+    assert cut_at_eos("a </s> b <|endoftext|> c") == "a "
+    assert cut_at_eos("no marker") == "no marker"
+    assert cut_at_eos("") == ""
