@@ -1,0 +1,63 @@
+{
+  "model": "LiquidAI/LFM2-1.2B",
+  "backend": "hf",
+  "revision": "40f3da0d0164913923aee9462c23077868b816a3",
+  "device": "cpu",
+  "dtype": "float32",
+  "khichdibench_version": "0.1.0",
+  "date": "2026-12-11",
+  "limit": 300,
+  "params": 1170340608,
+  "tasks": {
+    "comi-lingua/mt-en": {
+      "metric": "chrf++",
+      "score": 31.11,
+      "n": 300,
+      "unparsed": 0,
+      "by_cmi": {
+        "heavy": {
+          "score": 30.62,
+          "n": 109
+        },
+        "light": {
+          "score": 26.61,
+          "n": 71
+        },
+        "none": {
+          "score": 34.22,
+          "n": 120
+        }
+      },
+      "roman_share": 99.7
+    },
+    "comi-lingua/mt-romanized": {
+      "metric": "chrf++",
+      "score": 1.78,
+      "n": 300,
+      "unparsed": 0,
+      "by_cmi": {
+        "heavy": {
+          "score": 2.04,
+          "n": 94
+        },
+        "light": {
+          "score": 2.6,
+          "n": 79
+        },
+        "none": {
+          "score": 1.07,
+          "n": 127
+        }
+      },
+      "roman_share": 0.7
+    },
+    "tanglish-sts": {
+      "metric": "spearman",
+      "score": 0.0397,
+      "n": 300,
+      "unparsed": 298,
+      "distinct": 2,
+      "by_cmi": {}
+    }
+  }
+}

@@ -341,6 +341,49 @@
    }
   },
   {
+   "model": "LiquidAI/LFM2-1.2B",
+   "avg": 12.286666666666667,
+   "run_on": "CPU fp32",
+   "params": 1170340608,
+   "date": "2026-12-11",
+   "revision": "40f3da0d0164913923aee9462c23077868b816a3",
+   "requested_in": null,
+   "tasks": {
+    "comi-lingua/mt-en": {
+     "metric": "chrf++",
+     "score": 31.11,
+     "n": 300,
+     "distinct": null,
+     "roman_share": 99.7,
+     "by_cmi": {
+      "heavy": 30.62,
+      "light": 26.61,
+      "none": 34.22
+     }
+    },
+    "comi-lingua/mt-romanized": {
+     "metric": "chrf++",
+     "score": 1.78,
+     "n": 300,
+     "distinct": null,
+     "roman_share": 0.7,
+     "by_cmi": {
+      "heavy": 2.04,
+      "light": 2.6,
+      "none": 1.07
+     }
+    },
+    "tanglish-sts": {
+     "metric": "spearman",
+     "score": 3.97,
+     "n": 300,
+     "distinct": 2,
+     "roman_share": null,
+     "by_cmi": {}
+    }
+   }
+  },
+  {
    "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
    "avg": 10.916666666666666,
    "run_on": "CPU fp32",
