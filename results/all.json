@@ -126,6 +126,49 @@
    }
   },
   {
+   "model": "tiiuae/Falcon3-1B-Instruct",
+   "avg": 36.26,
+   "run_on": "CPU fp32",
+   "params": 1669408768,
+   "date": "2026-12-11",
+   "revision": "28ba2251970a01dd1edc7ba7dad2eb71216ccfdf",
+   "requested_in": null,
+   "tasks": {
+    "comi-lingua/mt-en": {
+     "metric": "chrf++",
+     "score": 32.05,
+     "n": 300,
+     "distinct": null,
+     "roman_share": 97.0,
+     "by_cmi": {
+      "heavy": 32.14,
+      "light": 27.15,
+      "none": 34.86
+     }
+    },
+    "comi-lingua/mt-romanized": {
+     "metric": "chrf++",
+     "score": 13.15,
+     "n": 300,
+     "distinct": null,
+     "roman_share": 0.0,
+     "by_cmi": {
+      "heavy": 10.48,
+      "light": 8.77,
+      "none": 17.84
+     }
+    },
+    "tanglish-sts": {
+     "metric": "spearman",
+     "score": 63.58,
+     "n": 300,
+     "distinct": 4,
+     "roman_share": null,
+     "by_cmi": {}
+    }
+   }
+  },
+  {
    "model": "Qwen/Qwen2.5-1.5B-Instruct",
    "avg": 29.429999999999996,
    "run_on": "GPU fp16",
