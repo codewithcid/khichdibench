@@ -1,0 +1,63 @@
+{
+  "model": "allenai/OLMo-2-0425-1B-Instruct",
+  "backend": "hf",
+  "revision": "48d788eca847d4d7548f375ad03d3c9312f6139e",
+  "device": "cpu",
+  "dtype": "float32",
+  "khichdibench_version": "0.1.0",
+  "date": "2026-12-11",
+  "limit": 300,
+  "params": 1484916736,
+  "tasks": {
+    "comi-lingua/mt-en": {
+      "metric": "chrf++",
+      "score": 39.65,
+      "n": 300,
+      "unparsed": 0,
+      "by_cmi": {
+        "heavy": {
+          "score": 37.9,
+          "n": 109
+        },
+        "light": {
+          "score": 32.7,
+          "n": 71
+        },
+        "none": {
+          "score": 45.35,
+          "n": 120
+        }
+      },
+      "roman_share": 100.0
+    },
+    "comi-lingua/mt-romanized": {
+      "metric": "chrf++",
+      "score": 6.96,
+      "n": 300,
+      "unparsed": 0,
+      "by_cmi": {
+        "heavy": {
+          "score": 5.24,
+          "n": 94
+        },
+        "light": {
+          "score": 3.96,
+          "n": 79
+        },
+        "none": {
+          "score": 10.1,
+          "n": 127
+        }
+      },
+      "roman_share": 0.0
+    },
+    "tanglish-sts": {
+      "metric": "spearman",
+      "score": -0.1101,
+      "n": 300,
+      "unparsed": 0,
+      "distinct": 2,
+      "by_cmi": {}
+    }
+  }
+}

@@ -33,7 +33,8 @@ Live, sortable version: **[KhichdiBench on Hugging Face Spaces](https://huggingf
 | 6 | `Qwen/Qwen3-0.6B` | **18.5** | 41.6 | 13.9 | 0.0† | 15% | GPU fp16 |
 | 7 | `sarvamai/sarvam-1` | **18.2** | 28.4 | 7.5 | 18.7 | 5% | CPU fp32 |
 | 8 | `LiquidAI/LFM2-1.2B` | **12.3** | 31.1 | 1.8 | 4.0 | 1% | CPU fp32 |
-| 9 | `HuggingFaceTB/SmolLM2-360M-Instruct` | **10.9** | 25.1 | 9.5 | -1.8 | 0% | CPU fp32 |
+| 9 | `allenai/OLMo-2-0425-1B-Instruct` | **11.9** | 39.6 | 7.0 | -11.0 | 0% | CPU fp32 |
+| 10 | `HuggingFaceTB/SmolLM2-360M-Instruct` | **10.9** | 25.1 | 9.5 | -1.8 | 0% | CPU fp32 |
 
 **Roman script** = share of romanized-Hindi answers written entirely in Roman script, which is what the task asks for. The rest contain Devanagari (or are empty).
 

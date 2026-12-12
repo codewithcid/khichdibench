@@ -384,6 +384,49 @@
    }
   },
   {
+   "model": "allenai/OLMo-2-0425-1B-Instruct",
+   "avg": 11.866666666666667,
+   "run_on": "CPU fp32",
+   "params": 1484916736,
+   "date": "2026-12-11",
+   "revision": "48d788eca847d4d7548f375ad03d3c9312f6139e",
+   "requested_in": null,
+   "tasks": {
+    "comi-lingua/mt-en": {
+     "metric": "chrf++",
+     "score": 39.65,
+     "n": 300,
+     "distinct": null,
+     "roman_share": 100.0,
+     "by_cmi": {
+      "heavy": 37.9,
+      "light": 32.7,
+      "none": 45.35
+     }
+    },
+    "comi-lingua/mt-romanized": {
+     "metric": "chrf++",
+     "score": 6.96,
+     "n": 300,
+     "distinct": null,
+     "roman_share": 0.0,
+     "by_cmi": {
+      "heavy": 5.24,
+      "light": 3.96,
+      "none": 10.1
+     }
+    },
+    "tanglish-sts": {
+     "metric": "spearman",
+     "score": -11.01,
+     "n": 300,
+     "distinct": 2,
+     "roman_share": null,
+     "by_cmi": {}
+    }
+   }
+  },
+  {
    "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
    "avg": 10.916666666666666,
    "run_on": "CPU fp32",

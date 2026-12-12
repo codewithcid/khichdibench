@@ -10,7 +10,8 @@
 | 6 | `Qwen/Qwen3-0.6B` | **18.5** | 41.6 | 13.9 | 0.0† | 15% | GPU fp16 |
 | 7 | `sarvamai/sarvam-1` | **18.2** | 28.4 | 7.5 | 18.7 | 5% | CPU fp32 |
 | 8 | `LiquidAI/LFM2-1.2B` | **12.3** | 31.1 | 1.8 | 4.0 | 1% | CPU fp32 |
-| 9 | `HuggingFaceTB/SmolLM2-360M-Instruct` | **10.9** | 25.1 | 9.5 | -1.8 | 0% | CPU fp32 |
+| 9 | `allenai/OLMo-2-0425-1B-Instruct` | **11.9** | 39.6 | 7.0 | -11.0 | 0% | CPU fp32 |
+| 10 | `HuggingFaceTB/SmolLM2-360M-Instruct` | **10.9** | 25.1 | 9.5 | -1.8 | 0% | CPU fp32 |
 
 All scores are on a 0-100 scale (Spearman's rho is multiplied by 100). Avg covers the dataset-backed tasks only.
 
@@ -32,6 +33,7 @@ CMI = Code-Mixing Index (0 = one language, higher = more mixed). Buckets: none [
 | `Qwen/Qwen3-0.6B` | 45.7 | 39.1 | 38.6 | 17.8 | 10.3 | 11.6 |
 | `sarvamai/sarvam-1` | 30.2 | 25.6 | 28.3 | 8.9 | 8.4 | 4.8 |
 | `LiquidAI/LFM2-1.2B` | 34.2 | 26.6 | 30.6 | 1.1 | 2.6 | 2.0 |
+| `allenai/OLMo-2-0425-1B-Instruct` | 45.4 | 32.7 | 37.9 | 10.1 | 4.0 | 5.2 |
 | `HuggingFaceTB/SmolLM2-360M-Instruct` | 27.2 | 19.6 | 26.2 | 15.9 | 4.4 | 5.2 |
 
 Cases per bucket: comi-lingua/mt-en · heavy = 109, comi-lingua/mt-en · light = 71, comi-lingua/mt-en · none = 120, comi-lingua/mt-romanized · heavy = 94, comi-lingua/mt-romanized · light = 79, comi-lingua/mt-romanized · none = 127.
