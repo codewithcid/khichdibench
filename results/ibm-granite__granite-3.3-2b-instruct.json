@@ -1,0 +1,63 @@
+{
+  "model": "ibm-granite/granite-3.3-2b-instruct",
+  "backend": "hf",
+  "revision": "707f574c62054322f6b5b04b6d075f0a8f05e0f0",
+  "device": "cpu",
+  "dtype": "float32",
+  "khichdibench_version": "0.1.0",
+  "date": "2026-12-12",
+  "limit": 300,
+  "params": 2533539840,
+  "tasks": {
+    "comi-lingua/mt-en": {
+      "metric": "chrf++",
+      "score": 55.49,
+      "n": 300,
+      "unparsed": 0,
+      "by_cmi": {
+        "heavy": {
+          "score": 50.5,
+          "n": 109
+        },
+        "light": {
+          "score": 51.4,
+          "n": 71
+        },
+        "none": {
+          "score": 62.45,
+          "n": 120
+        }
+      },
+      "roman_share": 100.0
+    },
+    "comi-lingua/mt-romanized": {
+      "metric": "chrf++",
+      "score": 3.31,
+      "n": 300,
+      "unparsed": 0,
+      "by_cmi": {
+        "heavy": {
+          "score": 3.06,
+          "n": 94
+        },
+        "light": {
+          "score": 3.4,
+          "n": 79
+        },
+        "none": {
+          "score": 3.44,
+          "n": 127
+        }
+      },
+      "roman_share": 0.0
+    },
+    "tanglish-sts": {
+      "metric": "spearman",
+      "score": 0.7651,
+      "n": 300,
+      "unparsed": 0,
+      "distinct": 4,
+      "by_cmi": {}
+    }
+  }
+}

@@ -40,6 +40,49 @@
  ],
  "models": [
   {
+   "model": "ibm-granite/granite-3.3-2b-instruct",
+   "avg": 45.10333333333333,
+   "run_on": "CPU fp32",
+   "params": 2533539840,
+   "date": "2026-12-12",
+   "revision": "707f574c62054322f6b5b04b6d075f0a8f05e0f0",
+   "requested_in": null,
+   "tasks": {
+    "comi-lingua/mt-en": {
+     "metric": "chrf++",
+     "score": 55.49,
+     "n": 300,
+     "distinct": null,
+     "roman_share": 100.0,
+     "by_cmi": {
+      "heavy": 50.5,
+      "light": 51.4,
+      "none": 62.45
+     }
+    },
+    "comi-lingua/mt-romanized": {
+     "metric": "chrf++",
+     "score": 3.31,
+     "n": 300,
+     "distinct": null,
+     "roman_share": 0.0,
+     "by_cmi": {
+      "heavy": 3.06,
+      "light": 3.4,
+      "none": 3.44
+     }
+    },
+    "tanglish-sts": {
+     "metric": "spearman",
+     "score": 76.51,
+     "n": 300,
+     "distinct": 4,
+     "roman_share": null,
+     "by_cmi": {}
+    }
+   }
+  },
+  {
    "model": "Qwen/Qwen3-1.7B",
    "avg": 41.443333333333335,
    "run_on": "GPU fp16",
