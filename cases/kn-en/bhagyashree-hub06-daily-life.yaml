@@ -1,0 +1,84 @@
+author: Bhagyashree-hub06
+language: kn-en
+script: latin
+
+cases:
+  - id: "001"
+    task: translation
+    instruction: "Translate this message into English. Reply with only the translation."
+    input: "kadambari read madodu tumba ista nanage adaralli ravi belegere avara books antu kanniru tarisutte."
+    references:
+      - "I really love reading novels. Among them, Ravi Belagere's books especially bring tears to my eyes."
+    tags: [books, literature, emotions]
+
+  - id: "002"
+    task: translation
+    instruction: "Translate this message into English. Reply with only the translation."
+    input: "ivattu college ge hogbeku antha ankonde but tumba tired agidini, swalpa rest togond mele work start madtini."
+    references:
+      - "I thought of going to college today, but I'm very tired. I'll take some rest and start working afterwards."
+    tags: [college, daily-life, routine]
+
+  - id: "003"
+    task: translation
+    instruction: "Translate this message into English. Reply with only the translation."
+    input: "nanage bejar adaga swalpa nature jote time spend maditini, amele asusual nan sari hogtini."
+    references:
+      - "When I feel sad, I spend some time with nature. Afterwards, I feel better as usual."
+    tags: [nature, emotions, daily-life]
+
+  - id: "004"
+    task: translation
+    instruction: "Translate this message into English. Reply with only the translation."
+    input: "job ge apply madi sakagide, adre job matra sigtilla ella dissapoint response in return."
+    references:
+      - "I'm tired of applying for jobs, but I'm still not getting one. All I receive in return are disappointing responses."
+    tags: [career, jobs, emotions]
+
+  - id: "005"
+    task: translation
+    instruction: "Translate this message into English. Reply with only the translation."
+    input: "uttara karnataka jana mansinda tumba ollevaru, adre matalli swalpa khara jasti, nera matu."
+    references:
+      - "People from North Karnataka are very kind-hearted, but they tend to be quite direct and a little sharp in their speech."
+    tags: [culture, regional-language, everyday]
+
+  - id: "006"
+    task: translation
+    instruction: "Translate this message into English. Reply with only the translation."
+    input: "navella friends seri plan madtivi trip ge hogbeku anta, matte cancel madtivi beda sumne yake anta."
+    references:
+      - "All of us friends make plans to go on a trip, but then we cancel them, saying, why bother going for no reason?"
+    tags: [friends, travel, plans]
+
+  - id: "007"
+    task: translation
+    instruction: "Translate this message into English. Reply with only the translation."
+    input: "market alli tarakari tagobekadre chaukasi matra bidalla adre battege matra helidastu amount kottu bartivi."
+    references:
+      - "When buying vegetables at the market, we never miss bargaining, but when buying clothes, we pay whatever amount they ask."
+    tags: [shopping, bargaining, everyday]
+
+  - id: "008"
+    task: translation
+    instruction: "Translate this message into English. Reply with only the translation."
+    input: "Enadru jeevanadalli achieve madbekanta technical field tagondre, idu kaige sigalardastu bega grow agtide."
+    references:
+      - "Chooses the technical field hoping to achieve something in life, it grows so faster that it feels difficult to keep up with it."
+    tags: [technology, career, learning]
+
+  - id: "009"
+    task: translation
+    instruction: "Translate this message into English. Reply with only the translation."
+    input: "ena ide jeevanadalli aram dudibeku, suttadbeku, kalibeku, kailadastu help madbeku aste guru life nemmadi idre saku."
+    references:
+      - "What is there in life? just earn peacefully, travel, learn, and help others as much as capable. That's enough, my friend. Having peace in life is all that matters."
+    tags: [life, values, happiness]
+
+  - id: "010"
+    task: translation
+    instruction: "Translate this message into English. Reply with only the translation."
+    input: "college alli group project yak kodtar gottilla, obru develop madtara using ai tools 4 jana seri present madtivi final alli project hege work agatte annode gottiralla."
+    references:
+      - "I don't know why colleges assign group projects. One person develops it using AI tools, and all four of us present it together. In the end, we don't even know how the project works."
+    tags: [college, teamwork, ai-tools]
