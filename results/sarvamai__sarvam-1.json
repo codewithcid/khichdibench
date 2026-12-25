@@ -4,27 +4,27 @@
   "revision": "e9607337286ddf496d4a2562b194e489dcf3feea",
   "device": "cpu",
   "dtype": "float32",
+  "params": 2525087744,
   "khichdibench_version": "0.1.0",
   "date": "2026-12-01",
   "limit": 300,
-  "params": 2525087744,
   "tasks": {
     "comi-lingua/mt-en": {
       "metric": "chrf++",
-      "score": 28.19,
+      "score": 28.42,
       "n": 300,
       "unparsed": 0,
       "by_cmi": {
         "heavy": {
-          "score": 28.08,
+          "score": 28.3,
           "n": 109
         },
         "light": {
-          "score": 25.44,
+          "score": 25.63,
           "n": 71
         },
         "none": {
-          "score": 29.92,
+          "score": 30.18,
           "n": 120
         }
       },
@@ -32,20 +32,20 @@
     },
     "comi-lingua/mt-romanized": {
       "metric": "chrf++",
-      "score": 7.54,
+      "score": 7.5,
       "n": 300,
       "unparsed": 0,
       "by_cmi": {
         "heavy": {
-          "score": 4.88,
+          "score": 4.81,
           "n": 94
         },
         "light": {
-          "score": 8.42,
+          "score": 8.39,
           "n": 79
         },
         "none": {
-          "score": 8.97,
+          "score": 8.94,
           "n": 127
         }
       },

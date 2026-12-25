@@ -140,7 +140,11 @@ jobs:
       SLUG: ${{ needs.pick.outputs.slug }}
       ISSUE: ${{ needs.pick.outputs.issue }}
     steps:
+      # The latest default branch, not the commit this run started from: another model may
+      # have been published while this one was evaluating.
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
       - uses: astral-sh/setup-uv@v7
       - run: uv sync
       - uses: actions/download-artifact@v8
@@ -148,22 +152,31 @@ jobs:
           name: result
           path: ${{ runner.temp }}/result
       - name: Update the leaderboard
+        env:
+          BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           # take exactly the one expected file from the artifact
           python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['model']==sys.argv[2]" \
             "$RUNNER_TEMP/result/$SLUG.json" "$MODEL"
-          cp "$RUNNER_TEMP/result/$SLUG.json" "results/$SLUG.json"
-          # raw answers (model-generated text, committed as data for auditing)
-          mkdir -p "results/raw/$SLUG"
-          find "$RUNNER_TEMP/result/raw/$SLUG" -maxdepth 1 -type f -name '*.jsonl' \
-            -exec cp {} "results/raw/$SLUG/" \;
-          uv run khichdi report --write LEADERBOARD.md --readme README.md --json results/all.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add results LEADERBOARD.md README.md
-          git commit -m "Leaderboard: add $MODEL${ISSUE:+ (#$ISSUE)}"
-          git pull --rebase
-          git push
+          # LEADERBOARD.md, README.md and all.json are generated, so if the branch moves while
+          # we work, regenerate them on top of it instead of rebasing (which conflicts).
+          for attempt in 1 2 3; do
+            git fetch -q origin "$BRANCH"
+            git reset -q --hard "origin/$BRANCH"
+            cp "$RUNNER_TEMP/result/$SLUG.json" "results/$SLUG.json"
+            # raw answers (model-generated text, committed as data for auditing)
+            mkdir -p "results/raw/$SLUG"
+            find "$RUNNER_TEMP/result/raw/$SLUG" -maxdepth 1 -type f -name '*.jsonl' \
+              -exec cp {} "results/raw/$SLUG/" \;
+            uv run khichdi report --write LEADERBOARD.md --readme README.md --json results/all.json
+            git add results LEADERBOARD.md README.md
+            git commit -q -m "Leaderboard: add $MODEL${ISSUE:+ (#$ISSUE)}"
+            if git push -q origin "HEAD:$BRANCH"; then exit 0; fi
+            echo "$BRANCH moved during publish; regenerating (attempt $attempt)"
+          done
+          exit 1
       - name: Reply on the request
         if: needs.pick.outputs.issue != ''
         env:

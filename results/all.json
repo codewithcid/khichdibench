@@ -40,6 +40,49 @@
  ],
  "models": [
   {
+   "model": "ibm-granite/granite-3.3-2b-instruct",
+   "avg": 45.10333333333333,
+   "run_on": "CPU fp32",
+   "params": 2533539840,
+   "date": "2026-12-12",
+   "revision": "707f574c62054322f6b5b04b6d075f0a8f05e0f0",
+   "requested_in": null,
+   "tasks": {
+    "comi-lingua/mt-en": {
+     "metric": "chrf++",
+     "score": 55.49,
+     "n": 300,
+     "distinct": null,
+     "roman_share": 100.0,
+     "by_cmi": {
+      "heavy": 50.5,
+      "light": 51.4,
+      "none": 62.45
+     }
+    },
+    "comi-lingua/mt-romanized": {
+     "metric": "chrf++",
+     "score": 3.31,
+     "n": 300,
+     "distinct": null,
+     "roman_share": 0.0,
+     "by_cmi": {
+      "heavy": 3.06,
+      "light": 3.4,
+      "none": 3.44
+     }
+    },
+    "tanglish-sts": {
+     "metric": "spearman",
+     "score": 76.51,
+     "n": 300,
+     "distinct": 4,
+     "roman_share": null,
+     "by_cmi": {}
+    }
+   }
+  },
+  {
    "model": "Qwen/Qwen3-1.7B",
    "avg": 41.443333333333335,
    "run_on": "GPU fp16",
@@ -118,6 +161,49 @@
     "tanglish-sts": {
      "metric": "spearman",
      "score": 60.72,
+     "n": 300,
+     "distinct": 4,
+     "roman_share": null,
+     "by_cmi": {}
+    }
+   }
+  },
+  {
+   "model": "tiiuae/Falcon3-1B-Instruct",
+   "avg": 36.26,
+   "run_on": "CPU fp32",
+   "params": 1669408768,
+   "date": "2026-12-11",
+   "revision": "28ba2251970a01dd1edc7ba7dad2eb71216ccfdf",
+   "requested_in": null,
+   "tasks": {
+    "comi-lingua/mt-en": {
+     "metric": "chrf++",
+     "score": 32.05,
+     "n": 300,
+     "distinct": null,
+     "roman_share": 97.0,
+     "by_cmi": {
+      "heavy": 32.14,
+      "light": 27.15,
+      "none": 34.86
+     }
+    },
+    "comi-lingua/mt-romanized": {
+     "metric": "chrf++",
+     "score": 13.15,
+     "n": 300,
+     "distinct": null,
+     "roman_share": 0.0,
+     "by_cmi": {
+      "heavy": 10.48,
+      "light": 8.77,
+      "none": 17.84
+     }
+    },
+    "tanglish-sts": {
+     "metric": "spearman",
+     "score": 63.58,
      "n": 300,
      "distinct": 4,
      "roman_share": null,
@@ -256,7 +342,7 @@
   },
   {
    "model": "sarvamai/sarvam-1",
-   "avg": 18.15666666666667,
+   "avg": 18.220000000000002,
    "run_on": "CPU fp32",
    "params": 2525087744,
    "date": "2026-12-01",
@@ -265,31 +351,117 @@
    "tasks": {
     "comi-lingua/mt-en": {
      "metric": "chrf++",
-     "score": 28.19,
+     "score": 28.42,
      "n": 300,
      "distinct": null,
      "roman_share": 51.3,
      "by_cmi": {
-      "heavy": 28.08,
-      "light": 25.44,
-      "none": 29.92
+      "heavy": 28.3,
+      "light": 25.63,
+      "none": 30.18
      }
     },
     "comi-lingua/mt-romanized": {
      "metric": "chrf++",
-     "score": 7.54,
+     "score": 7.5,
      "n": 300,
      "distinct": null,
      "roman_share": 5.0,
      "by_cmi": {
-      "heavy": 4.88,
-      "light": 8.42,
-      "none": 8.97
+      "heavy": 4.81,
+      "light": 8.39,
+      "none": 8.94
      }
     },
     "tanglish-sts": {
      "metric": "spearman",
      "score": 18.74,
+     "n": 300,
+     "distinct": 2,
+     "roman_share": null,
+     "by_cmi": {}
+    }
+   }
+  },
+  {
+   "model": "LiquidAI/LFM2-1.2B",
+   "avg": 12.286666666666667,
+   "run_on": "CPU fp32",
+   "params": 1170340608,
+   "date": "2026-12-11",
+   "revision": "40f3da0d0164913923aee9462c23077868b816a3",
+   "requested_in": null,
+   "tasks": {
+    "comi-lingua/mt-en": {
+     "metric": "chrf++",
+     "score": 31.11,
+     "n": 300,
+     "distinct": null,
+     "roman_share": 99.7,
+     "by_cmi": {
+      "heavy": 30.62,
+      "light": 26.61,
+      "none": 34.22
+     }
+    },
+    "comi-lingua/mt-romanized": {
+     "metric": "chrf++",
+     "score": 1.78,
+     "n": 300,
+     "distinct": null,
+     "roman_share": 0.7,
+     "by_cmi": {
+      "heavy": 2.04,
+      "light": 2.6,
+      "none": 1.07
+     }
+    },
+    "tanglish-sts": {
+     "metric": "spearman",
+     "score": 3.97,
+     "n": 300,
+     "distinct": 2,
+     "roman_share": null,
+     "by_cmi": {}
+    }
+   }
+  },
+  {
+   "model": "allenai/OLMo-2-0425-1B-Instruct",
+   "avg": 11.866666666666667,
+   "run_on": "CPU fp32",
+   "params": 1484916736,
+   "date": "2026-12-11",
+   "revision": "48d788eca847d4d7548f375ad03d3c9312f6139e",
+   "requested_in": null,
+   "tasks": {
+    "comi-lingua/mt-en": {
+     "metric": "chrf++",
+     "score": 39.65,
+     "n": 300,
+     "distinct": null,
+     "roman_share": 100.0,
+     "by_cmi": {
+      "heavy": 37.9,
+      "light": 32.7,
+      "none": 45.35
+     }
+    },
+    "comi-lingua/mt-romanized": {
+     "metric": "chrf++",
+     "score": 6.96,
+     "n": 300,
+     "distinct": null,
+     "roman_share": 0.0,
+     "by_cmi": {
+      "heavy": 5.24,
+      "light": 3.96,
+      "none": 10.1
+     }
+    },
+    "tanglish-sts": {
+     "metric": "spearman",
+     "score": -11.01,
      "n": 300,
      "distinct": 2,
      "roman_share": null,
@@ -311,7 +483,7 @@
      "score": 25.05,
      "n": 300,
      "distinct": null,
-     "roman_share": null,
+     "roman_share": 83.3,
      "by_cmi": {
       "heavy": 26.24,
       "light": 19.64,
@@ -323,7 +495,7 @@
      "score": 9.52,
      "n": 300,
      "distinct": null,
-     "roman_share": null,
+     "roman_share": 0.0,
      "by_cmi": {
       "heavy": 5.23,
       "light": 4.36,

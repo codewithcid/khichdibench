@@ -70,6 +70,19 @@ def parse_rating(output: str, scale: tuple[int, int]) -> float | None:
     return None
 
 
+# End-of-text markers some tokenizers emit as plain text instead of as special tokens
+# (sarvam-1 ends answers with a literal "</s>"). Nothing after one is part of the answer.
+_EOS_MARKERS = ("</s>", "<|endoftext|>", "<|im_end|>", "<|eot_id|>", "<|end|>", "<eos>",
+                "<end_of_turn>")
+
+
+def cut_at_eos(output: str) -> str:
+    """Drop everything from the first literal end-of-text marker on."""
+    text = output or ""
+    cut = min((i for i in (text.find(m) for m in _EOS_MARKERS) if i >= 0), default=len(text))
+    return text[:cut]
+
+
 _TRANSLATION_PREFIX = re.compile(r"^(?:english\s+)?translation\s*:\s*", re.IGNORECASE)
 _THINK_BLOCK = re.compile(r"<think>.*?</think>", re.DOTALL)
 

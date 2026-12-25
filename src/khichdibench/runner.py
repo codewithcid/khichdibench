@@ -16,6 +16,7 @@ from .metrics import (
     chrf_pp,
     clean_translation,
     cmi_bucket,
+    cut_at_eos,
     is_roman_script,
     parse_choice,
     parse_rating,
@@ -97,6 +98,7 @@ def run_task(backend: Backend, cases: list[Case], cache_path: Path,
 
 def score_task(cases: list[Case], outputs: dict[str, str]) -> dict:
     kind = cases[0].task
+    outputs = {k: cut_at_eos(v) for k, v in outputs.items()}
     per_case: list[tuple[Case, float | None]] = []
     unparsed = 0
     if kind == "classification":

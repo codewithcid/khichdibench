@@ -100,7 +100,9 @@ def cmd_rescore(args: argparse.Namespace) -> int:
                                      "params", "requested_in") if k in prev}
         tasks = collect_tasks(list(prev.get("tasks", {})) or None, Path(args.cases))
         print(f"Rescoring {model}")
-        evaluate(CachedBackend(model, keep), tasks, out, prev.get("limit"))
+        # keep the date the model was actually run, not the date it was rescored
+        meta = {"date": prev["date"]} if prev.get("date") else None
+        evaluate(CachedBackend(model, keep), tasks, out, prev.get("limit"), meta=meta)
     return 0
 
 

@@ -106,3 +106,24 @@ def test_leaderboard_renders(tmp_path):
     data = json.loads((tmp_path / "const.json").read_text(encoding="utf-8"))
     md = leaderboard([data])
     assert "`const`" in md and "x/cls" in md
+
+
+def test_rescore_keeps_the_run_date(tmp_path):
+    import json
+
+    from khichdibench.cli import main
+
+    evaluate(OracleBackend("m"), TASKS, tmp_path, limit=None, log=lambda *_: None)
+    p = tmp_path / "m.json"
+    data = json.loads(p.read_text(encoding="utf-8"))
+    data["date"] = "2020-01-01"
+    p.write_text(json.dumps(data), encoding="utf-8")
+    import khichdibench.runner as runner
+
+    orig = runner.collect_tasks
+    runner.collect_tasks = lambda *a, **k: TASKS
+    try:
+        assert main(["rescore", "--model", "m", "--out", str(tmp_path)]) == 0
+    finally:
+        runner.collect_tasks = orig
+    assert json.loads(p.read_text(encoding="utf-8"))["date"] == "2020-01-01"
